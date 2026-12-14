@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RRC Graduation | Capture Your Moment</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+          colors: { aksen: '#C9A24B', gelap: '#1F2937', kartu: '#F3F4F6' }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="font-sans text-gelap bg-white pb-24" style="padding-top: env(safe-area-inset-top, 0px)">
+
+  <!-- HEADER -->
+  <header class="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
+    <div class="flex items-center gap-2">
+      <img src="assets/logo.png?v=4" alt="Logo RRC Graduation" width="64" height="64"
+           class="w-16 h-16 object-contain">
+      <span class="font-semibold text-sm">RRC Graduation</span>
+    </div>
+    <a href="https://instagram.com/rrc.graduation" target="_blank" rel="noopener"
+       class="text-xs text-gray-500">@rrc.graduation</a>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5">
+
+    <!-- BERANDA -->
+    <section id="beranda" class="pt-4 pb-10">
+      <p class="text-[11px] tracking-[0.25em] text-aksen font-semibold">GRADUATION PHOTOGRAPHY</p>
+      <h1 class="text-4xl font-bold leading-tight mt-2">
+        Capture Your <span class="italic font-normal text-aksen">Moment.</span>
+      </h1>
+      <p class="text-sm text-gray-500 mt-3 max-w-md">
+        Simpan cerita wisudamu dalam bingkai yang hangat, jujur, dan tak terlupakan.
+      </p>
+
+      <!-- Galeri: diisi otomatis oleh script di bawah -->
+      <div id="galeri" class="flex gap-3 mt-6"></div>
+
+      <a href="#paket"
+         class="block text-center mt-6 bg-aksen text-white font-semibold text-sm py-3.5 rounded-full shadow">
+        Pesan Sekarang →
+      </a>
+    </section>
+
+    <!-- KATALOG PAKET -->
+    <section id="paket" class="py-8">
+      <h2 class="text-2xl font-bold">Paket Foto Wisuda</h2>
+      <p class="text-sm text-gray-500 mt-1">Pilih paket yang sesuai kebutuhanmu.</p>
+
+      <div id="daftar-paket" class="grid gap-4 mt-5 md:grid-cols-2 lg:grid-cols-3">
+        <p class="text-sm text-gray-400">Memuat paket...</p>
+      </div>
+
+      <div class="mt-5 bg-kartu rounded-2xl p-4 text-sm">
+        <span class="font-semibold">Biaya tambahan (overtime):</span>
+        Rp20.000 untuk setiap 10 menit kelebihan durasi.
+      </div>
+    </section>
+
+    <!-- CEK JADWAL -->
+    <section id="jadwal" class="py-8">
+      <h2 class="text-2xl font-bold">Cek Jadwal</h2>
+      <p class="text-sm text-gray-500 mt-1">Pilih wilayah dan tanggal sesi fotomu.</p>
+
+      <div class="mt-5 space-y-4">
+        <div>
+          <p class="text-sm font-semibold mb-2">Wilayah</p>
+          <div class="flex gap-3" id="pilih-wilayah">
+            <button type="button" data-wilayah="Wonosobo"
+                    class="btn-wilayah flex-1 py-2.5 rounded-full border text-sm font-medium">Wonosobo</button>
+            <button type="button" data-wilayah="Yogyakarta"
+                    class="btn-wilayah flex-1 py-2.5 rounded-full border text-sm font-medium">Yogyakarta</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-tanggal" class="text-sm font-semibold block mb-2">Tanggal</label>
+          <input type="date" id="input-tanggal"
+                 class="w-full border rounded-xl px-4 py-3 text-sm bg-white">
+          <p class="text-xs text-gray-500 mt-1">Reservasi maksimal H-3 sebelum acara.</p>
+        </div>
+
+        <button type="button" id="btn-cek"
+                class="w-full bg-aksen text-white font-semibold text-sm py-3 rounded-full">
+          Cek Ketersediaan
+        </button>
+      </div>
+
+      <div id="hasil-jadwal" class="mt-5"></div>
+    </section>
+
+    <!-- SYARAT DAN KETENTUAN -->
+    <section id="syarat" class="py-8">
+      <h2 class="text-2xl font-bold">Syarat dan Ketentuan</h2>
+      <ul class="mt-4 space-y-3 text-sm list-disc pl-5 text-gray-700">
+        <li>Lihat dulu tone, warna, dan gaya foto pada portofolio Instagram @rrc.graduation.</li>
+        <li>Klien tidak dapat meminta tone atau warna foto, tetapi boleh memberikan referensi pose.</li>
+        <li>Reservasi jadwal maksimal H-3 sebelum acara, selama slot tersedia.</li>
+        <li>Jadwal terkunci setelah membayar uang muka Rp100.000.</li>
+        <li>Pembatalan sepihak oleh klien membuat uang muka hangus (tidak dapat dikembalikan).</li>
+        <li>Estimasi hasil suntingan maksimal H+4 setelah sesi foto.</li>
+        <li>Hasil dikirim lewat email berupa tautan Google Drive yang aktif selama 30 hari sejak dikirim.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- NAVIGASI BAWAH -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t flex justify-around text-[11px] text-gray-500"
+       style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+    <a href="#beranda" class="py-3 px-4">Beranda</a>
+    <a href="#paket" class="py-3 px-4">Paket</a>
+    <a href="#jadwal" class="py-3 px-4">Jadwal</a>
+    <a href="#syarat" class="py-3 px-4">Syarat</a>
+  </nav>
+
+  <script>
+    // ============ PENGATURAN ============
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwJGO9IZilR4p68GqdXvT65Oi24Fv1boERsrYBahFLhU2cWQ-UPk4a-lVdP26klV2qdwg/exec';
+
+    // Daftar foto galeri. o: 'p' = portrait (2:3), 'l' = landscape (3:2)
+    // Sesuaikan 'o' dengan orientasi foto aslinya.
+    const FOTO = [
+      { f: 'galeri-05.jpg', o: 'p' },
+      { f: 'galeri-02.jpg', o: 'l' },
+      { f: 'galeri-06.jpg', o: 'p' },
+      { f: 'galeri-04.jpg', o: 'l' },
+      { f: 'galeri-08.jpg', o: 'p' },
+      { f: 'galeri-01.jpg', o: 'l' },
+      { f: 'galeri-03.jpg', o: 'p' },
+      { f: 'galeri-07.jpg', o: 'l' }
+    ];
+
+    // ============ GALERI ============
+    function tampilkanGaleri() {
+      const wadah = document.getElementById('galeri');
+      const jumlahKolom = window.innerWidth >= 768 ? 3 : 2;
+
+      // Siapkan kolom, lalu taruh tiap foto di kolom yang paling pendek
+      const kolom = Array.from({ length: jumlahKolom }, () => ({ tinggi: 0, html: '' }));
+
+      FOTO.forEach((foto, i) => {
+        const portrait = foto.o === 'p';
+        const rasio = portrait ? 'aspect-[2/3]' : 'aspect-[3/2]';
+        const tinggiRelatif = portrait ? 1.5 : 0.667;
+
+        const target = kolom.reduce((a, b) => (b.tinggi < a.tinggi ? b : a));
+        target.tinggi += tinggiRelatif;
+        target.html += `
+          <img src="assets/${foto.f}" alt="Foto wisuda ${i + 1}" loading="lazy"
+               class="w-full ${rasio} object-cover rounded-2xl bg-kartu"
+               onerror="this.style.display='none'">`;
+      });
+
+      wadah.innerHTML = kolom
+        .map(k => `<div class="flex-1 flex flex-col gap-3">${k.html}</div>`)
+        .join('');
+    }
+
+    tampilkanGaleri();
+    let jumlahKolomSebelumnya = window.innerWidth >= 768 ? 3 : 2;
+    window.addEventListener('resize', () => {
+      const sekarang = window.innerWidth >= 768 ? 3 : 2;
+      if (sekarang !== jumlahKolomSebelumnya) {
+        jumlahKolomSebelumnya = sekarang;
+        tampilkanGaleri();
+      }
+    });
+
+    // ============ KATALOG PAKET ============
+    const rupiah = angka => 'Rp' + Number(angka).toLocaleString('id-ID');
+
+    function kartuPaket(p) {
+      const fasilitas = String(p.fasilitas || '')
+        .split(';').map(s => s.trim()).filter(Boolean);
+
+      const daftar = [
+        `Durasi foto ${p.durasi_menit} menit`,
+        `${p.jumlah_foto_edit} foto hasil editing`,
+        ...(p.unlimited_shoot === true ? ['Unlimited shoot'] : []),
+        ...fasilitas
+      ];
+
+      return `
+        <article class="bg-kartu rounded-2xl p-5 flex flex-col">
+          <h3 class="font-bold text-lg">${p.nama_paket}</h3>
+          <p class="text-aksen font-bold text-2xl mt-1">${rupiah(p.harga)}</p>
+          <ul class="mt-3 space-y-1.5 text-sm text-gray-700 list-disc pl-5 flex-1">
+            ${daftar.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+          <a href="#" data-paket="${p.id_paket}"
+             class="mt-4 text-center bg-aksen text-white text-sm font-semibold py-2.5 rounded-full">
+            Pilih Paket
+          </a>
+        </article>`;
+    }
+
+    async function muatPaket() {
+      const wadah = document.getElementById('daftar-paket');
+      try {
+        const res = await fetch(API_URL + '?aksi=paket');
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.pesan);
+        wadah.innerHTML = json.data.map(kartuPaket).join('');
+      } catch (err) {
+        wadah.innerHTML =
+          '<p class="text-sm text-red-600">Paket gagal dimuat. Coba muat ulang halaman.</p>';
+        console.error(err);
+      }
+    }
+
+    muatPaket();
+
+    // ============ CEK JADWAL ============
+    let wilayahDipilih = '';
+
+    // Batas minimal tanggal di kalender: hari ini + 3 hari
+    (function aturTanggalMin() {
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      document.getElementById('input-tanggal').min = `${yyyy}-${mm}-${dd}`;
+    })();
+
+    // Tombol wilayah
+    document.querySelectorAll('.btn-wilayah').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wilayahDipilih = btn.dataset.wilayah;
+        document.querySelectorAll('.btn-wilayah').forEach(b => {
+          b.classList.remove('bg-aksen', 'text-white', 'border-aksen');
+        });
+        btn.classList.add('bg-aksen', 'text-white', 'border-aksen');
+      });
+    });
+
+    function tampilPesan(teks, merah) {
+      document.getElementById('hasil-jadwal').innerHTML =
+        `<p class="text-sm ${merah ? 'text-red-600' : 'text-gray-500'}">${teks}</p>`;
+    }
+
+    function tampilSlot(data) {
+      const wadah = document.getElementById('hasil-jadwal');
+
+      if (!data.buka) {
+        wadah.innerHTML = `
+          <div class="bg-kartu rounded-2xl p-4 text-sm">
+            <p class="font-semibold">Tanggal ini belum bisa dipesan</p>
+            <p class="text-gray-600 mt-1">${data.alasan}</p>
+          </div>`;
+        return;
+      }
+
+      const bagian = ['Pagi', 'Sore'].map(sesi => {
+        const slotSesi = data.slot.filter(s => s.sesi === sesi);
+        if (slotSesi.length === 0) return '';
+        const tombol = slotSesi.map(s => s.tersedia
+          ? `<span class="px-3 py-2 rounded-full text-sm bg-aksen text-white">${s.jam}</span>`
+          : `<span class="px-3 py-2 rounded-full text-sm bg-gray-200 text-gray-400 line-through">${s.jam}</span>`
+        ).join('');
+        return `
+          <div class="mt-3">
+            <p class="text-sm font-semibold mb-2">Sesi ${sesi}</p>
+            <div class="flex flex-wrap gap-2">${tombol}</div>
+          </div>`;
+      }).join('');
+
+      wadah.innerHTML = `
+        <div class="bg-kartu rounded-2xl p-4">
+          <p class="text-sm font-semibold">Slot tersedia</p>
+          <p class="text-xs text-gray-500">Sisa kuota hari ini: ${data.sisa_kuota} klien</p>
+          ${bagian}
+        </div>`;
+    }
+
+    document.getElementById('btn-cek').addEventListener('click', async () => {
+      const tanggal = document.getElementById('input-tanggal').value;
+
+      if (!wilayahDipilih) return tampilPesan('Pilih wilayah dulu.', true);
+      if (!tanggal) return tampilPesan('Pilih tanggal dulu.', true);
+
+      tampilPesan('Memeriksa ketersediaan...', false);
+      try {
+        const url = `${API_URL}?aksi=jadwal&wilayah=${encodeURIComponent(wilayahDipilih)}&tanggal=${tanggal}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.pesan);
+        tampilSlot(json.data);
+      } catch (err) {
+        tampilPesan('Gagal memeriksa jadwal. Coba lagi.', true);
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
