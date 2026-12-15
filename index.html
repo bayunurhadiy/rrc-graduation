@@ -44,7 +44,6 @@
         Simpan cerita wisudamu dalam bingkai yang hangat, jujur, dan tak terlupakan.
       </p>
 
-      <!-- Galeri: diisi otomatis oleh script di bawah -->
       <div id="galeri" class="flex gap-3 mt-6"></div>
 
       <a href="#paket"
@@ -71,7 +70,7 @@
     <!-- CEK JADWAL -->
     <section id="jadwal" class="py-8">
       <h2 class="text-2xl font-bold">Cek Jadwal</h2>
-      <p class="text-sm text-gray-500 mt-1">Pilih wilayah dan tanggal sesi fotomu.</p>
+      <p class="text-sm text-gray-500 mt-1">Pilih wilayah dan tanggal, lalu ketuk jam yang tersedia.</p>
 
       <div class="mt-5 space-y-4">
         <div>
@@ -100,6 +99,71 @@
       <div id="hasil-jadwal" class="mt-5"></div>
     </section>
 
+    <!-- FORMULIR PEMESANAN -->
+    <section id="pesan" class="py-8">
+      <h2 class="text-2xl font-bold">Formulir Pemesanan</h2>
+      <p class="text-sm text-gray-500 mt-1">Pilih paket dan jam terlebih dahulu, lalu lengkapi data di bawah.</p>
+
+      <div id="ringkasan" class="mt-5 bg-kartu rounded-2xl p-4 text-sm space-y-1">
+        <p><span class="font-semibold">Paket:</span> <span id="r-paket" class="text-gray-500">Belum dipilih</span></p>
+        <p><span class="font-semibold">Wilayah:</span> <span id="r-wilayah" class="text-gray-500">Belum dipilih</span></p>
+        <p><span class="font-semibold">Tanggal:</span> <span id="r-tanggal" class="text-gray-500">Belum dipilih</span></p>
+        <p><span class="font-semibold">Jam:</span> <span id="r-jam" class="text-gray-500">Belum dipilih</span></p>
+      </div>
+
+      <div id="form-pesan" class="mt-5 space-y-4">
+        <div>
+          <label for="f-nama" class="text-sm font-semibold block mb-1">Nama lengkap</label>
+          <input id="f-nama" type="text" autocomplete="name"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label for="f-kampus" class="text-sm font-semibold block mb-1">Asal kampus</label>
+          <input id="f-kampus" type="text"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label for="f-wa" class="text-sm font-semibold block mb-1">Nomor WhatsApp</label>
+          <input id="f-wa" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" autocomplete="tel"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label for="f-email" class="text-sm font-semibold block mb-1">Email</label>
+          <input id="f-email" type="email" autocomplete="email"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+          <p class="text-xs text-gray-500 mt-1">Hasil foto dikirim ke email ini.</p>
+        </div>
+        <div>
+          <label for="f-lokasi" class="text-sm font-semibold block mb-1">Lokasi foto</label>
+          <input id="f-lokasi" type="text" placeholder="Contoh: Gedung rektorat kampus"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label for="f-peserta" class="text-sm font-semibold block mb-1">Jumlah peserta yang ikut</label>
+          <input id="f-peserta" type="number" min="1" max="100" value="1" inputmode="numeric"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+
+        <label class="flex items-start gap-3 text-sm">
+          <input id="f-setuju" type="checkbox" class="mt-1 w-4 h-4">
+          <span>Saya sudah membaca dan menyetujui <a href="#syarat" class="text-aksen underline">syarat dan ketentuan</a>.</span>
+        </label>
+
+        <button type="button" id="btn-kirim"
+                class="w-full bg-aksen text-white font-semibold text-sm py-3.5 rounded-full">
+          Kirim Pesanan
+        </button>
+        <div id="pesan-form"></div>
+      </div>
+
+      <div id="sukses" class="hidden mt-5 bg-kartu rounded-2xl p-5 text-sm">
+        <p class="font-bold text-lg">Pesanan terkirim</p>
+        <p class="mt-2">Nomor invoice kamu:</p>
+        <p id="s-invoice" class="text-2xl font-bold text-aksen mt-1"></p>
+        <p class="text-gray-600 mt-3">Simpan nomor ini untuk melacak pesananmu. Langkah pembayaran uang muka menyusul di tahap berikutnya.</p>
+      </div>
+    </section>
+
     <!-- SYARAT DAN KETENTUAN -->
     <section id="syarat" class="py-8">
       <h2 class="text-2xl font-bold">Syarat dan Ketentuan</h2>
@@ -118,18 +182,17 @@
   <!-- NAVIGASI BAWAH -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t flex justify-around text-[11px] text-gray-500"
        style="padding-bottom: env(safe-area-inset-bottom, 0px)">
-    <a href="#beranda" class="py-3 px-4">Beranda</a>
-    <a href="#paket" class="py-3 px-4">Paket</a>
-    <a href="#jadwal" class="py-3 px-4">Jadwal</a>
-    <a href="#syarat" class="py-3 px-4">Syarat</a>
+    <a href="#beranda" class="py-3 px-3">Beranda</a>
+    <a href="#paket" class="py-3 px-3">Paket</a>
+    <a href="#jadwal" class="py-3 px-3">Jadwal</a>
+    <a href="#pesan" class="py-3 px-3">Pesan</a>
+    <a href="#syarat" class="py-3 px-3">Syarat</a>
   </nav>
 
   <script>
     // ============ PENGATURAN ============
     const API_URL = 'https://script.google.com/macros/s/AKfycbwJGO9IZilR4p68GqdXvT65Oi24Fv1boERsrYBahFLhU2cWQ-UPk4a-lVdP26klV2qdwg/exec';
 
-    // Daftar foto galeri. o: 'p' = portrait (2:3), 'l' = landscape (3:2)
-    // Sesuaikan 'o' dengan orientasi foto aslinya.
     const FOTO = [
       { f: 'galeri-05.jpg', o: 'p' },
       { f: 'galeri-02.jpg', o: 'l' },
@@ -141,19 +204,31 @@
       { f: 'galeri-07.jpg', o: 'l' }
     ];
 
+    // ============ STATE PEMESANAN ============
+    const pilihan = { id_paket: '', nama_paket: '', wilayah: '', tanggal: '', sesi: '', jam_mulai: '' };
+
+    function perbaruiRingkasan() {
+      const set = (id, nilai) => {
+        const el = document.getElementById(id);
+        el.textContent = nilai || 'Belum dipilih';
+        el.className = nilai ? 'text-gelap' : 'text-gray-500';
+      };
+      set('r-paket', pilihan.nama_paket);
+      set('r-wilayah', pilihan.wilayah);
+      set('r-tanggal', pilihan.tanggal);
+      set('r-jam', pilihan.jam_mulai ? `${pilihan.jam_mulai} (sesi ${pilihan.sesi})` : '');
+    }
+
     // ============ GALERI ============
     function tampilkanGaleri() {
       const wadah = document.getElementById('galeri');
       const jumlahKolom = window.innerWidth >= 768 ? 3 : 2;
-
-      // Siapkan kolom, lalu taruh tiap foto di kolom yang paling pendek
       const kolom = Array.from({ length: jumlahKolom }, () => ({ tinggi: 0, html: '' }));
 
       FOTO.forEach((foto, i) => {
         const portrait = foto.o === 'p';
         const rasio = portrait ? 'aspect-[2/3]' : 'aspect-[3/2]';
         const tinggiRelatif = portrait ? 1.5 : 0.667;
-
         const target = kolom.reduce((a, b) => (b.tinggi < a.tinggi ? b : a));
         target.tinggi += tinggiRelatif;
         target.html += `
@@ -198,10 +273,10 @@
           <ul class="mt-3 space-y-1.5 text-sm text-gray-700 list-disc pl-5 flex-1">
             ${daftar.map(d => `<li>${d}</li>`).join('')}
           </ul>
-          <a href="#" data-paket="${p.id_paket}"
-             class="mt-4 text-center bg-aksen text-white text-sm font-semibold py-2.5 rounded-full">
+          <button type="button" data-paket="${p.id_paket}" data-nama="${p.nama_paket}"
+             class="btn-pilih-paket mt-4 text-center bg-aksen text-white text-sm font-semibold py-2.5 rounded-full">
             Pilih Paket
-          </a>
+          </button>
         </article>`;
     }
 
@@ -212,6 +287,21 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.pesan);
         wadah.innerHTML = json.data.map(kartuPaket).join('');
+
+        document.querySelectorAll('.btn-pilih-paket').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pilihan.id_paket = btn.dataset.paket;
+            pilihan.nama_paket = btn.dataset.nama;
+            perbaruiRingkasan();
+            document.querySelectorAll('.btn-pilih-paket').forEach(b => {
+              b.textContent = 'Pilih Paket';
+              b.classList.remove('ring-2', 'ring-gelap');
+            });
+            btn.textContent = 'Terpilih ✓';
+            btn.classList.add('ring-2', 'ring-gelap');
+            document.getElementById('jadwal').scrollIntoView({ behavior: 'smooth' });
+          });
+        });
       } catch (err) {
         wadah.innerHTML =
           '<p class="text-sm text-red-600">Paket gagal dimuat. Coba muat ulang halaman.</p>';
@@ -223,8 +313,8 @@
 
     // ============ CEK JADWAL ============
     let wilayahDipilih = '';
+    let tanggalDicek = '';
 
-    // Batas minimal tanggal di kalender: hari ini + 3 hari
     (function aturTanggalMin() {
       const d = new Date();
       d.setDate(d.getDate() + 3);
@@ -234,7 +324,6 @@
       document.getElementById('input-tanggal').min = `${yyyy}-${mm}-${dd}`;
     })();
 
-    // Tombol wilayah
     document.querySelectorAll('.btn-wilayah').forEach(btn => {
       btn.addEventListener('click', () => {
         wilayahDipilih = btn.dataset.wilayah;
@@ -266,7 +355,8 @@
         const slotSesi = data.slot.filter(s => s.sesi === sesi);
         if (slotSesi.length === 0) return '';
         const tombol = slotSesi.map(s => s.tersedia
-          ? `<span class="px-3 py-2 rounded-full text-sm bg-aksen text-white">${s.jam}</span>`
+          ? `<button type="button" data-sesi="${s.sesi}" data-jam="${s.jam}"
+                     class="btn-jam px-3 py-2 rounded-full text-sm bg-aksen text-white">${s.jam}</button>`
           : `<span class="px-3 py-2 rounded-full text-sm bg-gray-200 text-gray-400 line-through">${s.jam}</span>`
         ).join('');
         return `
@@ -279,9 +369,23 @@
       wadah.innerHTML = `
         <div class="bg-kartu rounded-2xl p-4">
           <p class="text-sm font-semibold">Slot tersedia</p>
-          <p class="text-xs text-gray-500">Sisa kuota hari ini: ${data.sisa_kuota} klien</p>
+          <p class="text-xs text-gray-500">Sisa kuota hari ini: ${data.sisa_kuota} klien. Ketuk jam untuk memilih.</p>
           ${bagian}
         </div>`;
+
+      document.querySelectorAll('.btn-jam').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pilihan.wilayah = wilayahDipilih;
+          pilihan.tanggal = tanggalDicek;
+          pilihan.sesi = btn.dataset.sesi;
+          pilihan.jam_mulai = btn.dataset.jam;
+          perbaruiRingkasan();
+
+          document.querySelectorAll('.btn-jam').forEach(b => b.classList.remove('ring-2', 'ring-gelap'));
+          btn.classList.add('ring-2', 'ring-gelap');
+          document.getElementById('pesan').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
     }
 
     document.getElementById('btn-cek').addEventListener('click', async () => {
@@ -290,6 +394,7 @@
       if (!wilayahDipilih) return tampilPesan('Pilih wilayah dulu.', true);
       if (!tanggal) return tampilPesan('Pilih tanggal dulu.', true);
 
+      tanggalDicek = tanggal;
       tampilPesan('Memeriksa ketersediaan...', false);
       try {
         const url = `${API_URL}?aksi=jadwal&wilayah=${encodeURIComponent(wilayahDipilih)}&tanggal=${tanggal}`;
@@ -299,6 +404,68 @@
         tampilSlot(json.data);
       } catch (err) {
         tampilPesan('Gagal memeriksa jadwal. Coba lagi.', true);
+        console.error(err);
+      }
+    });
+
+    // ============ FORMULIR PEMESANAN ============
+    function pesanForm(teks, merah) {
+      document.getElementById('pesan-form').innerHTML =
+        `<p class="text-sm ${merah ? 'text-red-600' : 'text-gray-500'}">${teks}</p>`;
+    }
+
+    document.getElementById('btn-kirim').addEventListener('click', async () => {
+      const tombol = document.getElementById('btn-kirim');
+      const nilai = id => document.getElementById(id).value.trim();
+
+      if (!pilihan.id_paket) return pesanForm('Pilih paket dulu pada bagian Paket.', true);
+      if (!pilihan.jam_mulai) return pesanForm('Pilih jam pada bagian Cek Jadwal.', true);
+      if (!nilai('f-nama')) return pesanForm('Nama lengkap wajib diisi.', true);
+      if (!nilai('f-kampus')) return pesanForm('Asal kampus wajib diisi.', true);
+      if (!/^[0-9+\s-]{9,18}$/.test(nilai('f-wa'))) return pesanForm('Nomor WhatsApp belum benar.', true);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nilai('f-email'))) return pesanForm('Email belum benar.', true);
+      if (!nilai('f-lokasi')) return pesanForm('Lokasi foto wajib diisi.', true);
+      if (!document.getElementById('f-setuju').checked) {
+        return pesanForm('Centang persetujuan syarat dan ketentuan dulu.', true);
+      }
+
+      const data = {
+        nama_lengkap: nilai('f-nama'),
+        asal_kampus: nilai('f-kampus'),
+        no_whatsapp: nilai('f-wa'),
+        email: nilai('f-email'),
+        lokasi_foto: nilai('f-lokasi'),
+        jumlah_peserta: Number(nilai('f-peserta')),
+        setuju_snk: true,
+        id_paket: pilihan.id_paket,
+        wilayah: pilihan.wilayah,
+        tanggal: pilihan.tanggal,
+        sesi: pilihan.sesi,
+        jam_mulai: pilihan.jam_mulai
+      };
+
+      tombol.disabled = true;
+      tombol.textContent = 'Mengirim...';
+      pesanForm('Mengirim pesanan...', false);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.pesan);
+
+        document.getElementById('form-pesan').classList.add('hidden');
+        document.getElementById('ringkasan').classList.add('hidden');
+        document.getElementById('s-invoice').textContent = json.data.no_invoice;
+        document.getElementById('sukses').classList.remove('hidden');
+        document.getElementById('sukses').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        pesanForm(err.message || 'Gagal mengirim pesanan. Coba lagi.', true);
+        tombol.disabled = false;
+        tombol.textContent = 'Kirim Pesanan';
         console.error(err);
       }
     });
