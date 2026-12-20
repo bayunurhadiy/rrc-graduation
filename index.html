@@ -148,7 +148,11 @@
           <p class="text-sm font-semibold mb-1">Bukti transfer uang muka</p>
           <div class="bg-kartu rounded-xl p-3 text-xs text-gray-700 space-y-1">
             <p>Uang muka: <span id="info-dp" class="font-semibold">Rp100.000</span></p>
-            <p id="info-rekening">Memuat info rekening...</p>
+            <p>Nomor rekening diberikan admin melalui WhatsApp. Minta dulu, transfer uang muka, lalu unggah buktinya di sini.</p>
+            <a id="btn-minta-rek" href="#" target="_blank" rel="noopener"
+               class="hidden inline-block mt-1 bg-green-600 text-white font-semibold text-xs px-4 py-2 rounded-full">
+              Minta Nomor Rekening via WhatsApp
+            </a>
           </div>
           <input id="f-bukti" type="file" accept="image/*"
                  class="mt-2 w-full text-sm">
@@ -191,10 +195,58 @@
         <p class="text-gray-600 mt-4">Bukti uang muka sudah kami terima. Admin akan memeriksanya, dan jadwalmu terkunci setelah bukti dinyatakan valid.</p>
         <p class="text-gray-600 mt-2">Simpan nomor invoice ini untuk melacak pesananmu.</p>
 
+        <p id="s-email" class="hidden text-gray-600 mt-2">Ringkasan pesanan juga dikirim ke emailmu.</p>
+
         <a id="btn-wa" href="#" target="_blank" rel="noopener"
            class="hidden mt-4 block text-center bg-green-600 text-white font-semibold text-sm py-3 rounded-full">
           Konfirmasi via WhatsApp Admin
         </a>
+        <button type="button" id="btn-ke-lacak"
+                class="mt-3 w-full text-center border border-gelap text-sm font-semibold py-3 rounded-full">
+          Lacak Pesanan Ini
+        </button>
+      </div>
+    </section>
+
+    <!-- LACAK PESANAN -->
+    <section id="lacak" class="py-8">
+      <h2 class="text-2xl font-bold">Lacak Pesanan</h2>
+      <p class="text-sm text-gray-500 mt-1">Masukkan nomor invoice dan 4 digit terakhir nomor WhatsApp yang kamu pakai saat memesan.</p>
+
+      <div id="kartu-terakhir" class="hidden mt-5 bg-kartu rounded-2xl p-4 text-sm"></div>
+
+      <div class="mt-5 space-y-3">
+        <div>
+          <label for="l-invoice" class="text-sm font-semibold block mb-1">Nomor invoice</label>
+          <input id="l-invoice" type="text" placeholder="INV-2027-001" autocapitalize="characters"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label for="l-wa4" class="text-sm font-semibold block mb-1">4 digit terakhir WhatsApp</label>
+          <input id="l-wa4" type="text" inputmode="numeric" maxlength="4" placeholder="Contoh: 7890"
+                 class="w-full border rounded-xl px-4 py-3 text-sm">
+        </div>
+        <button type="button" id="btn-lacak"
+                class="w-full bg-aksen text-white font-semibold text-sm py-3 rounded-full">
+          Cek Status
+        </button>
+      </div>
+
+      <div id="hasil-lacak" class="mt-5"></div>
+
+      <button type="button" id="btn-lupa" class="mt-4 text-xs text-gray-600 underline">Lupa nomor invoice?</button>
+
+      <div id="form-lupa" class="hidden mt-3 bg-kartu rounded-2xl p-4 space-y-3">
+        <p class="text-xs text-gray-600">Isi nomor WhatsApp dan email yang kamu pakai saat memesan.</p>
+        <input id="lp-wa" type="tel" inputmode="numeric" placeholder="Nomor WhatsApp"
+               class="w-full border rounded-xl px-4 py-3 text-sm bg-white">
+        <input id="lp-email" type="email" placeholder="Email"
+               class="w-full border rounded-xl px-4 py-3 text-sm bg-white">
+        <button type="button" id="btn-cari"
+                class="w-full border border-gelap text-sm font-semibold py-2.5 rounded-full">
+          Cari Pesananku
+        </button>
+        <div id="hasil-lupa"></div>
       </div>
     </section>
 
@@ -216,11 +268,12 @@
   <!-- NAVIGASI BAWAH -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t flex justify-around text-[11px] text-gray-500"
        style="padding-bottom: env(safe-area-inset-bottom, 0px)">
-    <a href="#beranda" class="py-3 px-3">Beranda</a>
-    <a href="#paket" class="py-3 px-3">Paket</a>
-    <a href="#jadwal" class="py-3 px-3">Jadwal</a>
-    <a href="#pesan" class="py-3 px-3">Pesan</a>
-    <a href="#syarat" class="py-3 px-3">Syarat</a>
+    <a href="#beranda" class="py-3 px-2">Beranda</a>
+    <a href="#paket" class="py-3 px-2">Paket</a>
+    <a href="#jadwal" class="py-3 px-2">Jadwal</a>
+    <a href="#pesan" class="py-3 px-2">Pesan</a>
+    <a href="#lacak" class="py-3 px-2">Lacak</a>
+    <a href="#syarat" class="py-3 px-2">Syarat</a>
   </nav>
 
   <script>
@@ -471,7 +524,6 @@
     let waAdmin = '';
 
     async function muatInfoPembayaran() {
-      const elRek = document.getElementById('info-rekening');
       try {
         const res = await fetch(API_URL + '?aksi=info');
         const json = await res.json();
@@ -480,16 +532,24 @@
         if (json.data.NOMINAL_DP) {
           document.getElementById('info-dp').textContent = rupiah(json.data.NOMINAL_DP);
         }
-        elRek.textContent = json.data.REKENING_DP
-          ? 'Transfer ke: ' + json.data.REKENING_DP
-          : 'Nomor rekening diberikan admin melalui WhatsApp.';
+        if (waAdmin) document.getElementById('btn-minta-rek').classList.remove('hidden');
       } catch (err) {
-        elRek.textContent = 'Nomor rekening diberikan admin melalui WhatsApp.';
         console.error(err);
       }
     }
 
     muatInfoPembayaran();
+
+    // Tombol minta nomor rekening: pesan otomatis memuat pilihan yang sudah dibuat
+    document.getElementById('btn-minta-rek').addEventListener('click', function () {
+      const baris = ['Halo admin RRC Graduation, saya ingin memesan jasa foto wisuda.'];
+      if (pilihan.nama_paket) baris.push('Paket: ' + pilihan.nama_paket);
+      if (pilihan.wilayah) baris.push('Wilayah: ' + pilihan.wilayah);
+      if (pilihan.tanggal) baris.push('Tanggal: ' + tanggalIndonesia(pilihan.tanggal));
+      if (pilihan.jam_mulai) baris.push('Jam: ' + pilihan.jam_mulai + ' (sesi ' + pilihan.sesi + ')');
+      baris.push('', 'Boleh minta nomor rekening untuk transfer uang muka? Terima kasih.');
+      this.href = 'https://wa.me/' + waAdmin + '?text=' + encodeURIComponent(baris.join('\n'));
+    });
 
     // ============ KONFIRMASI PESANAN ============
     function tanggalIndonesia(yyyyMmDd) {
@@ -497,12 +557,26 @@
       return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
-    function tampilkanSukses(d, nama) {
+    function tampilkanSukses(d, nama, noWa) {
       document.getElementById('s-invoice').textContent = d.no_invoice;
       document.getElementById('s-paket').textContent = d.nama_paket;
       document.getElementById('s-wilayah').textContent = d.wilayah;
       document.getElementById('s-tanggal').textContent = tanggalIndonesia(d.tanggal);
       document.getElementById('s-jam').textContent = d.jam_mulai + ' (sesi ' + d.sesi + ')';
+
+      if (d.email_terkirim) document.getElementById('s-email').classList.remove('hidden');
+
+      // Simpan di perangkat ini supaya nomor tidak hilang saat halaman dimuat ulang
+      const wa4 = String(noWa || '').replace(/\D/g, '').slice(-4);
+      simpanTerakhir({ no_invoice: d.no_invoice, wa4: wa4, nama_paket: d.nama_paket, tanggal: d.tanggal });
+      tampilkanKartuTerakhir();
+
+      document.getElementById('btn-ke-lacak').onclick = () => {
+        document.getElementById('l-invoice').value = d.no_invoice;
+        document.getElementById('l-wa4').value = wa4;
+        document.getElementById('lacak').scrollIntoView({ behavior: 'smooth' });
+        lacakPesanan(d.no_invoice, wa4);
+      };
 
       // Tombol salin
       const tombolSalin = document.getElementById('btn-salin');
@@ -589,7 +663,7 @@
 
         document.getElementById('form-pesan').classList.add('hidden');
         document.getElementById('ringkasan').classList.add('hidden');
-        tampilkanSukses(json.data, data.nama_lengkap);
+        tampilkanSukses(json.data, data.nama_lengkap, data.no_whatsapp);
         document.getElementById('sukses').classList.remove('hidden');
         document.getElementById('sukses').scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
@@ -599,6 +673,157 @@
         console.error(err);
       }
     });
+
+    // ============ LACAK PESANAN ============
+    const TAHAP = ['Menunggu Verifikasi DP', 'Jadwal Terkunci', 'Sesi Selesai', 'Proses Editing', 'Selesai dan Siap Diunduh'];
+    const KUNCI_TERAKHIR = 'rrc_pesanan_terakhir';
+
+    const esc = t => String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function simpanTerakhir(o) {
+      try { localStorage.setItem(KUNCI_TERAKHIR, JSON.stringify(o)); } catch (e) { /* diabaikan */ }
+    }
+    function bacaTerakhir() {
+      try { return JSON.parse(localStorage.getItem(KUNCI_TERAKHIR) || 'null'); } catch (e) { return null; }
+    }
+
+    function tampilkanKartuTerakhir() {
+      const el = document.getElementById('kartu-terakhir');
+      const t = bacaTerakhir();
+      if (!t || !t.no_invoice) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <p class="text-xs text-gray-500">Pesanan terakhir kamu di perangkat ini</p>
+        <p class="font-bold text-lg mt-1">${esc(t.no_invoice)}</p>
+        <p class="text-xs text-gray-600">${esc(t.nama_paket)} · ${esc(tanggalIndonesia(t.tanggal))}</p>
+        <button type="button" id="btn-pakai-terakhir"
+                class="mt-3 bg-aksen text-white text-xs font-semibold px-4 py-2 rounded-full">Lihat Status</button>`;
+      document.getElementById('btn-pakai-terakhir').addEventListener('click', () => {
+        document.getElementById('l-invoice').value = t.no_invoice;
+        document.getElementById('l-wa4').value = t.wa4;
+        lacakPesanan(t.no_invoice, t.wa4);
+      });
+    }
+
+    function pesanLacak(teks, merah) {
+      document.getElementById('hasil-lacak').innerHTML =
+        `<p class="text-sm ${merah ? 'text-red-600' : 'text-gray-500'}">${esc(teks)}</p>`;
+    }
+
+    function tampilStatus(d) {
+      const wadah = document.getElementById('hasil-lacak');
+      const ringkas = `
+        <div class="bg-kartu rounded-2xl p-4 text-sm space-y-1">
+          <p class="font-bold text-lg">${esc(d.no_invoice)}</p>
+          <p><span class="font-semibold">Paket:</span> ${esc(d.nama_paket)}</p>
+          <p><span class="font-semibold">Wilayah:</span> ${esc(d.wilayah)}</p>
+          <p><span class="font-semibold">Tanggal:</span> ${esc(tanggalIndonesia(d.tanggal))}</p>
+          <p><span class="font-semibold">Jam:</span> ${esc(d.jam_mulai)} (sesi ${esc(d.sesi)})</p>
+        </div>`;
+
+      let garis;
+      if (d.tahap_ke < 0) {
+        garis = `<p class="mt-4 text-sm"><span class="font-semibold">Status:</span> ${esc(d.status_pesanan)}</p>`;
+      } else {
+        const terakhir = TAHAP.length - 1;
+        garis = '<ol class="mt-4 space-y-3">' + TAHAP.map((t, i) => {
+          const selesai = i < d.tahap_ke || (i === d.tahap_ke && d.tahap_ke === terakhir);
+          const aktif = i === d.tahap_ke && !selesai;
+          const bulat = selesai
+            ? 'bg-aksen text-white'
+            : aktif ? 'bg-white border-2 border-aksen text-aksen' : 'bg-gray-200 text-gray-400';
+          const teks = (selesai || aktif) ? 'text-gelap font-semibold' : 'text-gray-400';
+          return `<li class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${bulat}">${selesai ? '✓' : i + 1}</span>
+            <span class="text-sm ${teks}">${esc(t)}${aktif ? ' (sedang berjalan)' : ''}</span>
+          </li>`;
+        }).join('') + '</ol>';
+      }
+
+      let hasil = '';
+      if (d.link_hasil_foto && String(d.link_hasil_foto).indexOf('https://') === 0) {
+        const batas = d.batas_unduh
+          ? 'Tautan aktif sampai ' + tanggalIndonesia(d.batas_unduh) + '.'
+          : 'Tautan aktif selama 30 hari sejak dikirim.';
+        hasil = `
+          <div class="mt-4 bg-kartu rounded-2xl p-4 text-sm">
+            <p class="font-semibold">Foto kamu siap diunduh</p>
+            <a href="${esc(d.link_hasil_foto)}" target="_blank" rel="noopener"
+               class="block text-center mt-3 bg-aksen text-white font-semibold py-3 rounded-full">Buka Google Drive</a>
+            <p class="text-xs text-gray-600 mt-2">${esc(batas)} Unduh semua berkas sebelum batas waktu.</p>
+          </div>`;
+      }
+
+      wadah.innerHTML = ringkas + garis + hasil;
+    }
+
+    async function lacakPesanan(invoice, wa4) {
+      const inv = String(invoice || '').trim().toUpperCase();
+      const empat = String(wa4 || '').trim();
+      if (!inv) return pesanLacak('Masukkan nomor invoice.', true);
+      if (!/^\d{4}$/.test(empat)) return pesanLacak('Isi 4 digit terakhir nomor WhatsApp.', true);
+
+      pesanLacak('Memeriksa status...', false);
+      try {
+        const url = `${API_URL}?aksi=status&invoice=${encodeURIComponent(inv)}&wa4=${empat}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) { const e = new Error(json.pesan); e.dariServer = true; throw e; }
+        tampilStatus(json.data);
+      } catch (err) {
+        pesanLacak(err.dariServer ? err.message : 'Gagal memeriksa status. Coba lagi.', true);
+        console.error(err);
+      }
+    }
+
+    document.getElementById('btn-lacak').addEventListener('click', () => {
+      lacakPesanan(document.getElementById('l-invoice').value, document.getElementById('l-wa4').value);
+    });
+
+    // Lupa nomor invoice
+    document.getElementById('btn-lupa').addEventListener('click', () => {
+      document.getElementById('form-lupa').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-cari').addEventListener('click', async () => {
+      const wadah = document.getElementById('hasil-lupa');
+      const wa = document.getElementById('lp-wa').value.trim();
+      const email = document.getElementById('lp-email').value.trim();
+      if (!wa || !email) { wadah.innerHTML = '<p class="text-sm text-red-600">Isi nomor WhatsApp dan email.</p>'; return; }
+
+      wadah.innerHTML = '<p class="text-sm text-gray-500">Mencari...</p>';
+      try {
+        const url = `${API_URL}?aksi=cari_invoice&wa=${encodeURIComponent(wa)}&email=${encodeURIComponent(email)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) { const e = new Error(json.pesan); e.dariServer = true; throw e; }
+
+        const empat = wa.replace(/\D/g, '').slice(-4);
+        wadah.innerHTML = json.data.map(p => `
+          <div class="bg-white rounded-xl p-3 text-sm mt-2">
+            <p class="font-bold">${esc(p.no_invoice)}</p>
+            <p class="text-xs text-gray-600">${esc(p.nama_paket)} · ${esc(tanggalIndonesia(p.tanggal))}</p>
+            <p class="text-xs text-gray-600">Status: ${esc(p.status_pesanan)}</p>
+            <button type="button" data-inv="${esc(p.no_invoice)}"
+                    class="btn-pakai-inv mt-2 bg-aksen text-white text-xs font-semibold px-4 py-1.5 rounded-full">Lacak</button>
+          </div>`).join('');
+
+        document.querySelectorAll('.btn-pakai-inv').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('l-invoice').value = btn.dataset.inv;
+            document.getElementById('l-wa4').value = empat;
+            lacakPesanan(btn.dataset.inv, empat);
+            document.getElementById('hasil-lacak').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+      } catch (err) {
+        wadah.innerHTML = `<p class="text-sm text-red-600">${esc(err.dariServer ? err.message : 'Gagal mencari. Coba lagi.')}</p>`;
+        console.error(err);
+      }
+    });
+
+    tampilkanKartuTerakhir();
   </script>
 </body>
 </html>
