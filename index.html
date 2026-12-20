@@ -168,11 +168,33 @@
       </div>
 
       <div id="sukses" class="hidden mt-5 bg-kartu rounded-2xl p-5 text-sm">
-        <p class="font-bold text-lg">Pesanan terkirim</p>
-        <p class="mt-2">Nomor invoice kamu:</p>
-        <p id="s-invoice" class="text-2xl font-bold text-aksen mt-1"></p>
-        <p class="text-gray-600 mt-3">Bukti uang muka sudah kami terima. Admin akan memeriksanya, dan jadwalmu terkunci setelah bukti dinyatakan valid.</p>
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-full bg-aksen text-white flex items-center justify-center text-lg font-bold">✓</span>
+          <p class="font-bold text-lg">Pesanan terkirim</p>
+        </div>
+
+        <p class="mt-4 text-gray-600">Nomor invoice kamu</p>
+        <p id="s-invoice" class="text-3xl font-bold text-aksen mt-1 tracking-wide"></p>
+        <button type="button" id="btn-salin"
+                class="mt-2 text-xs font-semibold border border-gelap rounded-full px-4 py-1.5">
+          Salin Nomor Invoice
+        </button>
+
+        <div class="mt-4 bg-white rounded-xl p-3 space-y-1">
+          <p><span class="font-semibold">Paket:</span> <span id="s-paket"></span></p>
+          <p><span class="font-semibold">Wilayah:</span> <span id="s-wilayah"></span></p>
+          <p><span class="font-semibold">Tanggal:</span> <span id="s-tanggal"></span></p>
+          <p><span class="font-semibold">Jam:</span> <span id="s-jam"></span></p>
+          <p><span class="font-semibold">Status:</span> Menunggu verifikasi uang muka</p>
+        </div>
+
+        <p class="text-gray-600 mt-4">Bukti uang muka sudah kami terima. Admin akan memeriksanya, dan jadwalmu terkunci setelah bukti dinyatakan valid.</p>
         <p class="text-gray-600 mt-2">Simpan nomor invoice ini untuk melacak pesananmu.</p>
+
+        <a id="btn-wa" href="#" target="_blank" rel="noopener"
+           class="hidden mt-4 block text-center bg-green-600 text-white font-semibold text-sm py-3 rounded-full">
+          Konfirmasi via WhatsApp Admin
+        </a>
       </div>
     </section>
 
@@ -446,12 +468,15 @@
       });
     }
 
+    let waAdmin = '';
+
     async function muatInfoPembayaran() {
       const elRek = document.getElementById('info-rekening');
       try {
         const res = await fetch(API_URL + '?aksi=info');
         const json = await res.json();
         if (!json.ok) throw new Error(json.pesan);
+        waAdmin = String(json.data.NO_WA_ADMIN || '').replace(/\D/g, '');
         if (json.data.NOMINAL_DP) {
           document.getElementById('info-dp').textContent = rupiah(json.data.NOMINAL_DP);
         }
@@ -465,6 +490,47 @@
     }
 
     muatInfoPembayaran();
+
+    // ============ KONFIRMASI PESANAN ============
+    function tanggalIndonesia(yyyyMmDd) {
+      const d = new Date(yyyyMmDd + 'T00:00:00');
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function tampilkanSukses(d, nama) {
+      document.getElementById('s-invoice').textContent = d.no_invoice;
+      document.getElementById('s-paket').textContent = d.nama_paket;
+      document.getElementById('s-wilayah').textContent = d.wilayah;
+      document.getElementById('s-tanggal').textContent = tanggalIndonesia(d.tanggal);
+      document.getElementById('s-jam').textContent = d.jam_mulai + ' (sesi ' + d.sesi + ')';
+
+      // Tombol salin
+      const tombolSalin = document.getElementById('btn-salin');
+      tombolSalin.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(d.no_invoice);
+          tombolSalin.textContent = 'Tersalin ✓';
+        } catch (e) {
+          tombolSalin.textContent = 'Salin manual: ' + d.no_invoice;
+        }
+      };
+
+      // Tombol WhatsApp admin dengan pesan otomatis
+      const tombolWa = document.getElementById('btn-wa');
+      if (waAdmin) {
+        const pesan =
+          'Halo admin RRC Graduation, saya sudah memesan dan mengunggah bukti uang muka.\n\n' +
+          'No. Invoice: ' + d.no_invoice + '\n' +
+          'Nama: ' + nama + '\n' +
+          'Paket: ' + d.nama_paket + '\n' +
+          'Wilayah: ' + d.wilayah + '\n' +
+          'Tanggal: ' + tanggalIndonesia(d.tanggal) + '\n' +
+          'Jam: ' + d.jam_mulai + ' (sesi ' + d.sesi + ')\n\n' +
+          'Mohon diverifikasi. Terima kasih.';
+        tombolWa.href = 'https://wa.me/' + waAdmin + '?text=' + encodeURIComponent(pesan);
+        tombolWa.classList.remove('hidden');
+      }
+    }
 
     // ============ FORMULIR PEMESANAN ============
     function pesanForm(teks, merah) {
@@ -523,7 +589,7 @@
 
         document.getElementById('form-pesan').classList.add('hidden');
         document.getElementById('ringkasan').classList.add('hidden');
-        document.getElementById('s-invoice').textContent = json.data.no_invoice;
+        tampilkanSukses(json.data, data.nama_lengkap);
         document.getElementById('sukses').classList.remove('hidden');
         document.getElementById('sukses').scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
