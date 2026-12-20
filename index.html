@@ -131,7 +131,7 @@
           <label for="f-email" class="text-sm font-semibold block mb-1">Email</label>
           <input id="f-email" type="email" autocomplete="email"
                  class="w-full border rounded-xl px-4 py-3 text-sm">
-          <p class="text-xs text-gray-500 mt-1">Hasil foto dan invoice dikirim ke email ini.</p>
+          <p class="text-xs text-gray-500 mt-1">Hasil foto dan Invoice dikirim ke email ini.</p>
         </div>
         <div>
           <label for="f-lokasi" class="text-sm font-semibold block mb-1">Lokasi foto</label>
@@ -204,6 +204,10 @@
         <button type="button" id="btn-ke-lacak"
                 class="mt-3 w-full text-center border border-gelap text-sm font-semibold py-3 rounded-full">
           Lacak Pesanan Ini
+        </button>
+        <button type="button" id="btn-pesan-lagi"
+                class="mt-2 w-full text-center text-sm font-semibold text-gray-600 underline py-2">
+          Pesan Lagi
         </button>
       </div>
     </section>
@@ -558,6 +562,8 @@
     }
 
     function tampilkanSukses(d, nama, noWa) {
+      document.getElementById('btn-salin').textContent = 'Salin Nomor Invoice';
+      document.getElementById('s-email').classList.add('hidden');
       document.getElementById('s-invoice').textContent = d.no_invoice;
       document.getElementById('s-paket').textContent = d.nama_paket;
       document.getElementById('s-wilayah').textContent = d.wilayah;
@@ -821,6 +827,40 @@
         wadah.innerHTML = `<p class="text-sm text-red-600">${esc(err.dariServer ? err.message : 'Gagal mencari. Coba lagi.')}</p>`;
         console.error(err);
       }
+    });
+
+    // ============ PESAN LAGI ============
+    document.getElementById('btn-pesan-lagi').addEventListener('click', () => {
+      // Kosongkan pilihan paket dan jadwal
+      Object.keys(pilihan).forEach(k => { pilihan[k] = ''; });
+      perbaruiRingkasan();
+      document.querySelectorAll('.btn-pilih-paket').forEach(b => {
+        b.textContent = 'Pilih Paket';
+        b.classList.remove('ring-2', 'ring-gelap');
+      });
+      wilayahDipilih = '';
+      tanggalDicek = '';
+      document.querySelectorAll('.btn-wilayah').forEach(b => {
+        b.classList.remove('bg-aksen', 'text-white', 'border-aksen');
+      });
+      document.getElementById('input-tanggal').value = '';
+      document.getElementById('hasil-jadwal').innerHTML = '';
+
+      // Data diri tetap terisi, sisanya dikosongkan
+      document.getElementById('f-lokasi').value = '';
+      document.getElementById('f-peserta').value = 1;
+      document.getElementById('f-bukti').value = '';
+      document.getElementById('f-setuju').checked = false;
+      document.getElementById('pesan-form').innerHTML = '';
+      const tombol = document.getElementById('btn-kirim');
+      tombol.disabled = false;
+      tombol.textContent = 'Kirim Pesanan';
+
+      // Tampilkan formulir lagi, sembunyikan kotak sukses
+      document.getElementById('sukses').classList.add('hidden');
+      document.getElementById('form-pesan').classList.remove('hidden');
+      document.getElementById('ringkasan').classList.remove('hidden');
+      document.getElementById('paket').scrollIntoView({ behavior: 'smooth' });
     });
 
     tampilkanKartuTerakhir();
