@@ -20,51 +20,77 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
-<body class="font-sans text-gelap bg-white pb-16" style="padding-top: env(safe-area-inset-top, 0px)">
+<body class="font-sans text-gelap bg-white" style="padding-top: env(safe-area-inset-top, 0px)">
 
-  <!-- HEADER -->
-  <header class="flex items-center justify-between px-5 py-4 max-w-3xl mx-auto">
-    <div class="flex items-center gap-2">
-      <img src="assets/logo.png?v=4" alt="Logo" width="40" height="40" class="w-10 h-10 object-contain">
-      <div>
-        <p class="font-semibold text-sm leading-tight">Panel Admin</p>
-        <p class="text-[11px] text-gray-500 leading-tight">RRC Graduation</p>
+  <!-- ================= LAYAR LOGIN ================= -->
+  <section id="layar-login" class="min-h-screen flex items-center justify-center p-5 relative overflow-hidden"
+           style="background: linear-gradient(160deg, #FBF4E2 0%, #FFFFFF 45%, #F3E7C6 100%)">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-aksen/20 blur-3xl"></div>
+    <div class="absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-aksen/25 blur-3xl"></div>
+
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-white/70 p-8">
+      <div class="w-20 h-20 mx-auto rounded-full bg-kartu shadow-inner flex items-center justify-center">
+        <img src="assets/logo.png?v=4" alt="Logo RRC Graduation" width="56" height="56" class="w-14 h-14 object-contain">
       </div>
-    </div>
-    <div id="aksi-header" class="hidden flex gap-2">
-      <button type="button" id="btn-muat" class="text-xs border border-gelap rounded-full px-3 py-1.5 font-semibold">Muat Ulang</button>
-      <button type="button" id="btn-keluar" class="text-xs text-gray-600 underline px-1">Keluar</button>
-    </div>
-  </header>
+      <h1 class="text-center text-xl font-bold mt-4">Selamat Datang, Admin</h1>
+      <p class="text-center text-sm text-gray-500 mt-1">Masuk untuk mengelola pesanan RRC Graduation</p>
 
-  <main class="max-w-3xl mx-auto px-5">
-
-    <!-- LAYAR LOGIN -->
-    <section id="layar-login" class="py-10">
-      <h1 class="text-2xl font-bold">Masuk Admin</h1>
-      <p class="text-sm text-gray-500 mt-1">Masukkan sandi admin untuk melihat dan mengelola pesanan.</p>
-      <div class="mt-5 space-y-3 max-w-sm">
-        <input id="in-sandi" type="password" placeholder="Sandi admin" autocomplete="current-password"
-               class="w-full border rounded-xl px-4 py-3 text-sm">
-        <button type="button" id="btn-masuk" class="w-full bg-aksen text-white font-semibold text-sm py-3 rounded-full">Masuk</button>
-        <p id="pesan-login" class="text-sm"></p>
+      <div class="mt-7">
+        <label for="in-sandi" class="text-xs font-semibold text-gray-600">Sandi admin</label>
+        <div class="relative mt-1.5">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" id="ikon-kunci"></span>
+          <input id="in-sandi" type="password" placeholder="Masukkan sandi" autocomplete="current-password"
+                 class="w-full border rounded-2xl pl-11 pr-11 py-3 text-sm bg-kartu/60 focus:bg-white outline-none focus:ring-2 focus:ring-aksen">
+          <button type="button" id="btn-lihat-sandi" aria-label="Tampilkan atau sembunyikan sandi"
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"></button>
+        </div>
       </div>
-    </section>
 
-    <!-- LAYAR ADMIN -->
-    <section id="layar-admin" class="hidden pb-8">
-      <div id="ringkasan" class="grid grid-cols-2 gap-3"></div>
+      <button type="button" id="btn-masuk"
+              class="w-full mt-5 bg-aksen text-white font-semibold text-sm py-3.5 rounded-2xl shadow-lg shadow-aksen/30">Masuk</button>
+      <p id="pesan-login" class="text-sm text-red-600 text-center mt-3 min-h-[1.25rem]"></p>
+      <p class="text-center text-[11px] text-gray-400 mt-4">Capture Your Moment · RRC Graduation</p>
+    </div>
+  </section>
 
+  <!-- ================= LAYAR ADMIN ================= -->
+  <div id="layar-admin" class="hidden">
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b">
+      <div class="max-w-3xl mx-auto px-5 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img src="assets/logo.png?v=4" alt="Logo" width="40" height="40" class="w-10 h-10 object-contain">
+          <div>
+            <p class="font-semibold text-sm leading-tight">Panel Admin</p>
+            <p class="text-[11px] text-gray-500 leading-tight">RRC Graduation</p>
+          </div>
+        </div>
+        <button type="button" id="btn-keluar" class="text-xs font-semibold text-gray-600 border rounded-full px-4 py-1.5">Keluar</button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-5 pt-5 pb-16">
+      <div class="flex gap-2">
+        <button type="button" id="btn-tambah"
+                class="flex-1 flex items-center justify-center gap-2 bg-aksen text-white text-sm font-semibold rounded-full py-2.5"><span id="ikon-plus"></span>Tambah Pesanan</button>
+        <button type="button" id="btn-muat"
+                class="flex-1 text-sm font-semibold rounded-full py-2.5 border border-gelap">Muat Ulang</button>
+      </div>
+
+      <div id="ringkasan" class="grid grid-cols-2 gap-3 mt-5"></div>
       <div id="filter" class="flex gap-2 overflow-x-auto mt-5 pb-1"></div>
-
       <input id="in-cari" type="search" placeholder="Cari invoice, nama, atau kampus"
              class="w-full border rounded-xl px-4 py-2.5 text-sm mt-3">
-
+      <div id="bar-massal" class="mt-3"></div>
       <div id="daftar" class="mt-4 space-y-4"></div>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-50 max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg"></div>
+  <!-- ================= MODAL ================= -->
+  <div id="modal" class="hidden fixed inset-0 z-50 items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div id="modal-kartu" class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl"></div>
+  </div>
+
+  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
     // ============ PENGATURAN ============
@@ -73,7 +99,8 @@
 
     let token = '';
     try { token = sessionStorage.getItem(KUNCI_TOKEN) || ''; } catch (e) { /* diabaikan */ }
-    let semua = [];
+    let pesanan = [];
+    let meta = { paket: [], jam: { Pagi: [], Sore: [] }, status: [] };
     let filterAktif = 'semua';
     let kataCari = '';
 
@@ -86,10 +113,23 @@
       ? new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : '-';
 
+    const svg = (isi, kelas) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="${kelas || 'w-4 h-4'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isi}</svg>`;
+    const IKON = {
+      pensil: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'),
+      sampah: svg('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'),
+      mata: svg('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', 'w-5 h-5'),
+      mataCoret: svg('<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>', 'w-5 h-5'),
+      kunci: svg('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 'w-5 h-5'),
+      plus: svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', 'w-4 h-4')
+    };
+    $('ikon-kunci').innerHTML = IKON.kunci;
+    $('ikon-plus').innerHTML = IKON.plus;
+    $('btn-lihat-sandi').innerHTML = IKON.mata;
+
     function toast(teks, merah) {
       const el = $('toast');
       el.textContent = teks;
-      el.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-50 max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg ' +
+      el.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg ' +
         (merah ? 'bg-red-600' : 'bg-gelap');
       clearTimeout(toast.t);
       toast.t = setTimeout(() => el.classList.add('hidden'), 3500);
@@ -102,23 +142,131 @@
         body: JSON.stringify(Object.assign({ token: token }, badan))
       });
       const json = await res.json();
-      if (json.sesi_habis) { keluar('Sesi berakhir. Silakan masuk lagi.'); }
+      if (json.sesi_habis) keluar('Sesi berakhir. Silakan masuk lagi.');
       return json;
+    }
+
+    // ============ MODAL BERTEMA ============
+    const GAYA = {
+      utama: 'bg-aksen text-white',
+      garis: 'border border-gelap text-gelap',
+      bahaya: 'bg-red-600 text-white'
+    };
+
+    function galatModal(teks) {
+      const el = $('modal-galat');
+      if (!el) return;
+      el.textContent = teks || '';
+      el.classList.toggle('hidden', !teks);
+    }
+
+    // opsi: { judul, isi, tombol: [{teks, nilai, gaya}], saatTekan(nilai) -> true untuk menutup, setelahTampil(kartu) }
+    function modal(opsi) {
+      return new Promise(resolve => {
+        const lapisan = $('modal');
+        const kartu = $('modal-kartu');
+        const tombol = opsi.tombol.map((t, i) =>
+          `<button type="button" data-i="${i}" class="modal-btn text-sm font-semibold rounded-full px-5 py-2.5 ${GAYA[t.gaya || 'garis']}">${esc(t.teks)}</button>`
+        ).join('');
+
+        kartu.innerHTML = `
+          <h3 class="text-lg font-bold">${esc(opsi.judul)}</h3>
+          <div class="mt-3 text-sm text-gray-700">${opsi.isi || ''}</div>
+          <p id="modal-galat" class="hidden mt-3 text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2"></p>
+          <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">${tombol}</div>`;
+
+        let sibuk = false;
+        const tutup = nilai => {
+          lapisan.classList.add('hidden');
+          lapisan.classList.remove('flex');
+          document.body.classList.remove('overflow-hidden');
+          document.removeEventListener('keydown', saatKey);
+          lapisan.onclick = null;
+          resolve(nilai);
+        };
+        const saatKey = e => { if (e.key === 'Escape' && !sibuk) tutup('batal'); };
+
+        document.addEventListener('keydown', saatKey);
+        lapisan.onclick = e => { if (e.target === lapisan && !sibuk) tutup('batal'); };
+
+        kartu.querySelectorAll('.modal-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const t = opsi.tombol[Number(btn.dataset.i)];
+            if (t.nilai !== 'batal' && opsi.saatTekan) {
+              sibuk = true;
+              const semua = kartu.querySelectorAll('.modal-btn');
+              const label = btn.textContent;
+              semua.forEach(b => { b.disabled = true; b.classList.add('opacity-60'); });
+              btn.textContent = 'Memproses...';
+              galatModal('');
+              let selesai = false;
+              try { selesai = await opsi.saatTekan(t.nilai); }
+              catch (err) { galatModal('Gagal terhubung. Coba lagi.'); console.error(err); }
+              sibuk = false;
+              semua.forEach(b => { b.disabled = false; b.classList.remove('opacity-60'); });
+              btn.textContent = label;
+              if (!selesai) return;
+            }
+            tutup(t.nilai);
+          });
+        });
+
+        lapisan.classList.remove('hidden');
+        lapisan.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+        if (opsi.setelahTampil) opsi.setelahTampil(kartu);
+        const pertama = kartu.querySelector('input:not([type=checkbox]), select');
+        if (pertama) pertama.focus();
+      });
+    }
+
+    // Menjalankan aksi ke server dari dalam modal. true = berhasil (modal ditutup)
+    async function aksiDalamModal(badan) {
+      const json = await kirim(badan);
+      if (!json.ok) {
+        if (!json.sesi_habis) galatModal(json.pesan || 'Gagal.');
+        return false;
+      }
+      toast(json.pesan || 'Berhasil.');
+      await muatDaftar();
+      return true;
+    }
+
+    // Konfirmasi sederhana. Kalau ada badan, aksinya dijalankan saat tombol utama ditekan
+    function konfirmasi(judul, isi, label, gaya, badan) {
+      return modal({
+        judul: judul,
+        isi: isi,
+        tombol: [{ teks: 'Batal', nilai: 'batal', gaya: 'garis' }, { teks: label, nilai: 'ya', gaya: gaya || 'utama' }],
+        saatTekan: badan ? () => aksiDalamModal(badan) : null
+      }).then(n => n === 'ya');
+    }
+
+    // Aksi cepat tanpa dialog
+    async function jalankan(badan) {
+      toast('Memproses...');
+      try {
+        const json = await kirim(badan);
+        if (!json.ok) { if (!json.sesi_habis) toast(json.pesan || 'Gagal.', true); return; }
+        toast(json.pesan || 'Berhasil.');
+        await muatDaftar();
+      } catch (err) {
+        toast('Gagal terhubung. Coba lagi.', true);
+        console.error(err);
+      }
     }
 
     // ============ LOGIN ============
     function tampilkanLogin(pesan) {
       $('layar-admin').classList.add('hidden');
-      $('aksi-header').classList.add('hidden');
       $('layar-login').classList.remove('hidden');
       $('pesan-login').textContent = pesan || '';
-      $('pesan-login').className = 'text-sm text-red-600';
     }
 
     function keluar(pesan) {
       token = '';
       try { sessionStorage.removeItem(KUNCI_TOKEN); } catch (e) { /* diabaikan */ }
-      semua = [];
+      pesanan = [];
       tampilkanLogin(pesan);
     }
 
@@ -127,6 +275,7 @@
       if (!sandi) { $('pesan-login').textContent = 'Isi sandi dulu.'; return; }
       const tombol = $('btn-masuk');
       tombol.disabled = true; tombol.textContent = 'Memeriksa...';
+      $('pesan-login').textContent = '';
       try {
         const json = await kirim({ aksi: 'admin_login', sandi: sandi });
         if (!json.ok) throw new Error(json.pesan);
@@ -135,7 +284,6 @@
         $('in-sandi').value = '';
         await tampilkanAdmin();
       } catch (err) {
-        $('pesan-login').className = 'text-sm text-red-600';
         $('pesan-login').textContent = err.message || 'Gagal masuk. Coba lagi.';
       } finally {
         tombol.disabled = false; tombol.textContent = 'Masuk';
@@ -145,7 +293,6 @@
     async function tampilkanAdmin() {
       $('layar-login').classList.add('hidden');
       $('layar-admin').classList.remove('hidden');
-      $('aksi-header').classList.remove('hidden');
       await muatDaftar();
     }
 
@@ -155,7 +302,8 @@
       try {
         const json = await kirim({ aksi: 'admin_daftar' });
         if (!json.ok) throw new Error(json.pesan);
-        semua = json.data.slice().sort((a, b) => String(b.tanggal_pesan).localeCompare(String(a.tanggal_pesan)));
+        pesanan = json.data.pesanan.slice().sort((a, b) => String(b.tanggal_pesan).localeCompare(String(a.tanggal_pesan)));
+        meta = { paket: json.data.paket, jam: json.data.jam, status: json.data.status };
         gambar();
       } catch (err) {
         $('daftar').innerHTML = `<p class="text-sm text-red-600">${esc(err.message || 'Gagal memuat pesanan.')}</p>`;
@@ -172,29 +320,32 @@
     ];
 
     function gambar() {
-      const hitung = k => semua.filter(FILTER.find(f => f.k === k).cocok).length;
+      const hitung = k => pesanan.filter(FILTER.find(f => f.k === k).cocok).length;
 
       $('ringkasan').innerHTML = [
-        ['Perlu verifikasi', hitung('verifikasi'), 'verifikasi'],
-        ['Jadwal terkunci', hitung('terkunci'), 'terkunci'],
-        ['Dikerjakan', hitung('proses'), 'proses'],
-        ['Selesai', hitung('selesai'), 'selesai']
+        ['Perlu verifikasi', 'verifikasi'], ['Jadwal terkunci', 'terkunci'],
+        ['Dikerjakan', 'proses'], ['Selesai', 'selesai']
       ].map(c => `
-        <button type="button" data-filter="${c[2]}" class="kartu-ringkas bg-kartu rounded-2xl p-4 text-left">
-          <p class="text-2xl font-bold text-aksen">${c[1]}</p>
+        <button type="button" data-filter="${c[1]}" class="bg-kartu rounded-2xl p-4 text-left">
+          <p class="text-2xl font-bold text-aksen">${hitung(c[1])}</p>
           <p class="text-xs text-gray-600">${c[0]}</p>
         </button>`).join('');
 
       $('filter').innerHTML = FILTER.map(f => `
         <button type="button" data-filter="${f.k}"
-                class="filter-chip whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border
+                class="whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border
                 ${f.k === filterAktif ? 'bg-gelap text-white border-gelap' : 'border-gray-300 text-gray-600'}">
           ${f.teks} (${hitung(f.k)})
         </button>`).join('');
 
+      const jumlahBatal = hitung('batal');
+      $('bar-massal').innerHTML = (filterAktif === 'batal' && jumlahBatal > 0)
+        ? `<button type="button" id="btn-hapus-batal" class="w-full flex items-center justify-center gap-2 text-xs font-semibold border border-red-400 text-red-600 rounded-full py-2.5">${IKON.sampah} Hapus semua yang dibatalkan (${jumlahBatal})</button>`
+        : '';
+
       const cocokFilter = FILTER.find(f => f.k === filterAktif).cocok;
       const kata = kataCari.trim().toLowerCase();
-      const tampil = semua.filter(p => cocokFilter(p) && (!kata ||
+      const tampil = pesanan.filter(p => cocokFilter(p) && (!kata ||
         [p.no_invoice, p.nama_lengkap, p.asal_kampus].join(' ').toLowerCase().indexOf(kata) !== -1));
 
       $('daftar').innerHTML = tampil.length
@@ -265,13 +416,22 @@
         (lunas ? ' (lunas)' : ` · sisa ${rupiah(p.sisa_pembayaran)}`);
       const hapus = p.tanggal_hapus ? `<p><span class="font-semibold">Hapus berkas:</span> ${esc(tanggalID(p.tanggal_hapus))}</p>` : '';
       const verif = p.status_verifikasi ? ` · bukti: ${esc(p.status_verifikasi)}` : '';
+      const ikonBtn = 'w-8 h-8 rounded-full flex items-center justify-center border';
       return `
         <article class="bg-kartu rounded-2xl p-4 text-sm">
           <div class="flex items-start justify-between gap-2">
             <p class="font-bold">${esc(p.no_invoice)}</p>
             <span class="text-[11px] font-semibold rounded-full px-2.5 py-1 ${WARNA[p.status_pesanan] || 'bg-gray-200 text-gray-600'}">${esc(p.status_pesanan)}</span>
           </div>
-          <p class="mt-2 font-semibold">${esc(p.nama_lengkap)} <span class="font-normal text-gray-600">· ${esc(p.asal_kampus)}</span></p>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <p class="font-semibold">${esc(p.nama_lengkap)} <span class="font-normal text-gray-600">· ${esc(p.asal_kampus)}</span></p>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" data-aksi="ubah" data-inv="${esc(p.no_invoice)}" title="Ubah data pesanan" aria-label="Ubah pesanan ${esc(p.no_invoice)}"
+                      class="btn-aksi ${ikonBtn} border-gelap text-gelap bg-white">${IKON.pensil}</button>
+              <button type="button" data-aksi="hapus" data-inv="${esc(p.no_invoice)}" title="Hapus pesanan" aria-label="Hapus pesanan ${esc(p.no_invoice)}"
+                      class="btn-aksi ${ikonBtn} border-red-400 text-red-600 bg-white">${IKON.sampah}</button>
+            </div>
+          </div>
           <div class="mt-2 space-y-0.5 text-gray-700">
             <p><span class="font-semibold">Paket:</span> ${esc(p.nama_paket)} · ${esc(p.jumlah_peserta)} peserta</p>
             <p><span class="font-semibold">Jadwal:</span> ${esc(p.wilayah)}, ${esc(tanggalID(p.tanggal))}, ${esc(p.jam_mulai)} (${esc(p.sesi)})</p>
@@ -284,66 +444,212 @@
         </article>`;
     }
 
-    // ============ AKSI ============
-    async function jalankan(badan, konfirmasi) {
-      if (konfirmasi && !confirm(konfirmasi)) return;
-      toast('Memproses...');
-      try {
-        const json = await kirim(badan);
-        if (!json.ok) { if (!json.sesi_habis) toast(json.pesan || 'Gagal.', true); return; }
-        toast(json.pesan || 'Berhasil.');
-        await muatDaftar();
-      } catch (err) {
-        toast('Gagal terhubung. Coba lagi.', true);
-        console.error(err);
-      }
+    // ============ FORMULIR TAMBAH DAN UBAH ============
+    const kolom = (label, id, nilai, tipe, extra) => `
+      <div>
+        <label for="${id}" class="text-xs font-semibold text-gray-600">${label}</label>
+        <input id="${id}" type="${tipe || 'text'}" value="${esc(nilai)}" ${extra || ''}
+               class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1">
+      </div>`;
+
+    const pilih = (label, id, opsi, terpilih) => `
+      <div>
+        <label for="${id}" class="text-xs font-semibold text-gray-600">${label}</label>
+        <select id="${id}" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white">
+          ${opsi.map(o => `<option value="${esc(o.nilai)}" ${String(o.nilai) === String(terpilih) ? 'selected' : ''}>${esc(o.teks)}</option>`).join('')}
+        </select>
+      </div>`;
+
+    function isiJam(sesi, jamTerpilih) {
+      const daftar = (meta.jam[sesi] || []).slice();
+      if (jamTerpilih && daftar.indexOf(jamTerpilih) === -1) daftar.unshift(jamTerpilih);
+      $('fm-jam').innerHTML = daftar.map(j => `<option value="${esc(j)}" ${j === jamTerpilih ? 'selected' : ''}>${esc(j)}</option>`).join('');
     }
 
+    function badanForm(p, mode) {
+      const ada = !!p;
+      const kosong = { nama_lengkap: '', asal_kampus: '', no_whatsapp: '', email: '', lokasi_foto: '', jumlah_peserta: 1,
+        id_paket: (meta.paket[0] || {}).id_paket, wilayah: 'Wonosobo', tanggal: '', sesi: 'Pagi', jam_mulai: '',
+        status_pesanan: 'Menunggu Verifikasi DP', total_bayar: 0, link_hasil_foto: '' };
+      const d = ada ? p : kosong;
+
+      const catatan = (ada && p.jumlah_pesanan_klien > 1)
+        ? `<p class="text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2">Klien ini punya ${p.jumlah_pesanan_klien} pesanan. Perubahan nama, kampus, WhatsApp, dan email berlaku di semuanya.</p>` : '';
+
+      const tambahan = mode === 'tambah'
+        ? `<label class="flex items-start gap-2.5 text-sm bg-kartu rounded-xl px-3 py-2.5">
+             <input id="fm-dp" type="checkbox" class="mt-0.5 w-4 h-4">
+             <span>Uang muka sudah diterima (jadwal langsung terkunci)</span>
+           </label>`
+        : `<div class="grid grid-cols-2 gap-3">
+             ${pilih('Status pesanan', 'fm-status', meta.status.map(s => ({ nilai: s, teks: s })), d.status_pesanan)}
+             ${kolom('Total sudah dibayar (Rp)', 'fm-total', d.total_bayar, 'number', 'min="0" inputmode="numeric"')}
+           </div>
+           ${kolom('Tautan hasil foto (Google Drive)', 'fm-link', d.link_hasil_foto, 'text', 'placeholder="https://drive.google.com/..."')}
+           <p class="text-xs text-gray-500">Mengubah status di sini tidak mengubah catatan pembayaran. Koreksi nominalnya lewat kolom total dibayar.</p>`;
+
+      return `
+        <div class="space-y-3">
+          ${catatan}
+          ${kolom('Nama lengkap', 'fm-nama', d.nama_lengkap)}
+          <div class="grid grid-cols-2 gap-3">
+            ${kolom('Asal kampus', 'fm-kampus', d.asal_kampus)}
+            ${kolom('Jumlah peserta', 'fm-peserta', d.jumlah_peserta, 'number', 'min="1" max="100" inputmode="numeric"')}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${kolom('Nomor WhatsApp', 'fm-wa', d.no_whatsapp, 'tel', 'inputmode="numeric"')}
+            ${kolom('Email', 'fm-email', d.email, 'email')}
+          </div>
+          ${pilih('Paket', 'fm-paket', meta.paket.map(x => ({ nilai: x.id_paket, teks: x.nama_paket + ' (' + rupiah(x.harga) + ')' })), d.id_paket)}
+          ${kolom('Lokasi foto', 'fm-lokasi', d.lokasi_foto)}
+          <div class="grid grid-cols-2 gap-3">
+            ${pilih('Wilayah', 'fm-wilayah', [{ nilai: 'Wonosobo', teks: 'Wonosobo' }, { nilai: 'Yogyakarta', teks: 'Yogyakarta' }], d.wilayah)}
+            ${kolom('Tanggal', 'fm-tanggal', d.tanggal, 'date')}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${pilih('Sesi', 'fm-sesi', [{ nilai: 'Pagi', teks: 'Pagi' }, { nilai: 'Sore', teks: 'Sore' }], d.sesi)}
+            <div><label for="fm-jam" class="text-xs font-semibold text-gray-600">Jam mulai</label>
+              <select id="fm-jam" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white"></select></div>
+          </div>
+          ${tambahan}
+        </div>`;
+    }
+
+    function ambilForm(mode) {
+      const v = id => $(id).value.trim();
+      const data = {
+        nama_lengkap: v('fm-nama'), asal_kampus: v('fm-kampus'), no_whatsapp: v('fm-wa'), email: v('fm-email'),
+        lokasi_foto: v('fm-lokasi'), jumlah_peserta: Number(v('fm-peserta')), id_paket: v('fm-paket'),
+        wilayah: v('fm-wilayah'), tanggal: v('fm-tanggal'), sesi: v('fm-sesi'), jam_mulai: v('fm-jam')
+      };
+      if (mode === 'tambah') {
+        data.dp_diterima = $('fm-dp').checked;
+      } else {
+        data.status = v('fm-status');
+        data.total_bayar = Number(v('fm-total') || 0);
+        data.link_hasil_foto = v('fm-link');
+      }
+      return data;
+    }
+
+    function bukaForm(mode, p) {
+      const judul = mode === 'tambah' ? 'Tambah Pesanan' : 'Ubah Pesanan ' + p.no_invoice;
+      return modal({
+        judul: judul,
+        isi: badanForm(mode === 'tambah' ? null : p, mode),
+        tombol: [{ teks: 'Batal', nilai: 'batal', gaya: 'garis' }, { teks: 'Simpan', nilai: 'simpan', gaya: 'utama' }],
+        setelahTampil: () => {
+          isiJam($('fm-sesi').value, p ? p.jam_mulai : '');
+          $('fm-sesi').addEventListener('change', () => isiJam($('fm-sesi').value, ''));
+        },
+        saatTekan: () => {
+          const data = ambilForm(mode);
+          if (!data.nama_lengkap || !data.asal_kampus || !data.no_whatsapp || !data.lokasi_foto) {
+            galatModal('Nama, kampus, WhatsApp, dan lokasi wajib diisi.'); return false;
+          }
+          if (!data.tanggal) { galatModal('Pilih tanggal sesi foto.'); return false; }
+          if (!data.jam_mulai) { galatModal('Pilih jam mulai.'); return false; }
+          return mode === 'tambah'
+            ? aksiDalamModal({ aksi: 'admin_tambah', data: data })
+            : aksiDalamModal({ aksi: 'admin_edit', no_invoice: p.no_invoice, data: data });
+        }
+      });
+    }
+
+    // ============ HAPUS ============
+    function hapusPesanan(p) {
+      const aman = p.status_pesanan === 'Dibatalkan' || p.status_pesanan === 'Menunggu Verifikasi DP';
+      const isi = `
+        <p>Hapus pesanan <b>${esc(p.no_invoice)}</b> atas nama <b>${esc(p.nama_lengkap)}</b> secara permanen?</p>
+        <ul class="list-disc pl-5 mt-2 space-y-1 text-xs text-gray-600">
+          <li>Data pesanan, jadwal, dan pembayaran dihapus dari database.</li>
+          <li>Berkas bukti uang muka dipindah ke sampah Drive.</li>
+          <li>Data klien ikut dihapus bila tidak punya pesanan lain.</li>
+          <li>Slot jadwal kembali tersedia. Klien yang melacak nomor ini akan melihat data tidak ditemukan.</li>
+        </ul>
+        ${aman ? '' : `<p class="mt-3 text-xs font-semibold text-red-600">Pesanan ini sudah diproses (${esc(p.status_pesanan)}). Pastikan kamu memang ingin menghapusnya.</p>`}`;
+      return konfirmasi('Hapus pesanan?', isi, 'Hapus Permanen', 'bahaya',
+        { aksi: 'admin_hapus', no_invoice: p.no_invoice, paksa: !aman });
+    }
+
+    // ============ AKSI PADA KARTU ============
     $('daftar').addEventListener('click', e => {
       const btn = e.target.closest('.btn-aksi');
       if (!btn) return;
       const no = btn.dataset.inv;
-      const p = semua.find(x => x.no_invoice === no) || {};
+      const p = pesanan.find(x => x.no_invoice === no);
+      if (!p) return;
 
       switch (btn.dataset.aksi) {
+        case 'ubah': return bukaForm('ubah', p);
+        case 'hapus': return hapusPesanan(p);
         case 'verifikasi-valid':
-          return jalankan({ aksi: 'admin_verifikasi', no_invoice: no, valid: true },
-            `Bukti uang muka ${no} valid? Jadwal akan dikunci.`);
+          return konfirmasi('Bukti valid?', `<p>Bukti uang muka <b>${esc(no)}</b> dinyatakan valid dan jadwal akan dikunci.</p>`,
+            'Ya, Kunci Jadwal', 'utama', { aksi: 'admin_verifikasi', no_invoice: no, valid: true });
         case 'verifikasi-tidak':
-          return jalankan({ aksi: 'admin_verifikasi', no_invoice: no, valid: false },
-            `Tandai bukti ${no} tidak valid? Setelah itu hubungi klien lewat WhatsApp.`);
+          return konfirmasi('Bukti tidak valid?', `<p>Bukti <b>${esc(no)}</b> ditandai tidak valid. Setelah itu hubungi klien lewat WhatsApp.</p>`,
+            'Tandai Tidak Valid', 'utama', { aksi: 'admin_verifikasi', no_invoice: no, valid: false });
         case 'sesi-selesai':
-          return jalankan({ aksi: 'admin_status', no_invoice: no, status: 'Sesi Selesai' }, null);
+          return jalankan({ aksi: 'admin_status', no_invoice: no, status: 'Sesi Selesai' });
         case 'proses-editing':
-          return jalankan({ aksi: 'admin_status', no_invoice: no, status: 'Proses Editing' }, null);
+          return jalankan({ aksi: 'admin_status', no_invoice: no, status: 'Proses Editing' });
         case 'pelunasan':
-          return jalankan({ aksi: 'admin_pelunasan', no_invoice: no },
-            `Catat pelunasan ${rupiah(btn.dataset.sisa)} untuk ${no}?`);
+          return konfirmasi('Catat pelunasan?', `<p>Pelunasan sebesar <b>${rupiah(btn.dataset.sisa)}</b> untuk <b>${esc(no)}</b> akan dicatat.</p>`,
+            'Catat Pelunasan', 'utama', { aksi: 'admin_pelunasan', no_invoice: no });
         case 'batal':
-          return jalankan({ aksi: 'admin_batal', no_invoice: no },
-            `Batalkan pesanan ${no}? Slot jadwal akan dibebaskan. Uang muka tidak otomatis dikembalikan.`);
-        case 'hasil': {
-          const link = prompt('Tempel tautan Google Drive hasil foto (diawali https://drive.google.com/):', p.link_hasil_foto || '');
-          if (!link) return;
-          return jalankan({ aksi: 'admin_hasil', no_invoice: no, link: link.trim() }, null);
-        }
+          return konfirmasi('Batalkan pesanan?',
+            `<p>Pesanan <b>${esc(no)}</b> dibatalkan dan slot jadwal dibebaskan. Uang muka tidak otomatis dikembalikan.</p>`,
+            'Ya, Batalkan', 'bahaya', { aksi: 'admin_batal', no_invoice: no });
+        case 'hasil':
+          return modal({
+            judul: 'Tautan hasil foto',
+            isi: `<p>Tempel tautan Google Drive hasil foto untuk <b>${esc(no)}</b>.</p>
+                  <input id="in-link" type="url" value="${esc(p.link_hasil_foto)}" placeholder="https://drive.google.com/..."
+                         class="w-full border rounded-xl px-3 py-2.5 text-sm mt-3">
+                  <p class="text-xs text-gray-500 mt-2">Tautan harus diawali https://drive.google.com/. Klien otomatis dikirimi email berisi tautan ini.</p>`,
+            tombol: [{ teks: 'Batal', nilai: 'batal', gaya: 'garis' }, { teks: 'Simpan', nilai: 'simpan', gaya: 'utama' }],
+            saatTekan: () => {
+              const link = $('in-link').value.trim();
+              if (!/^https:\/\/drive\.google\.com\/\S+$/.test(link)) {
+                galatModal('Tautan harus diawali https://drive.google.com/ dan tanpa spasi.'); return false;
+              }
+              return aksiDalamModal({ aksi: 'admin_hasil', no_invoice: no, link: link });
+            }
+          });
       }
     });
 
-    // ============ FILTER DAN CARI ============
+    // ============ FILTER, CARI, DAN TOMBOL UMUM ============
     document.addEventListener('click', e => {
       const f = e.target.closest('[data-filter]');
-      if (!f) return;
-      filterAktif = f.dataset.filter;
-      gambar();
+      if (f) { filterAktif = f.dataset.filter; gambar(); return; }
+      if (e.target.closest('#btn-hapus-batal')) {
+        const n = pesanan.filter(p => p.status_pesanan === 'Dibatalkan').length;
+        konfirmasi('Hapus semua yang dibatalkan?',
+          `<p><b>${n}</b> pesanan berstatus Dibatalkan akan dihapus permanen beserta jadwal, pembayaran, dan berkas buktinya. Tindakan ini tidak bisa dibatalkan.</p>`,
+          'Hapus Semua', 'bahaya', { aksi: 'admin_hapus_batal' });
+      }
     });
     $('in-cari').addEventListener('input', e => { kataCari = e.target.value; gambar(); });
 
-    // ============ TOMBOL UMUM ============
+    $('btn-tambah').addEventListener('click', () => bukaForm('tambah', null));
+    $('btn-muat').addEventListener('click', async () => {
+      const ya = await konfirmasi('Muat ulang data?', '<p>Daftar pesanan akan diambil ulang dari database.</p>', 'Muat Ulang', 'utama');
+      if (ya) { await muatDaftar(); toast('Data diperbarui.'); }
+    });
+    $('btn-keluar').addEventListener('click', async () => {
+      const ya = await konfirmasi('Keluar dari panel admin?', '<p>Kamu perlu memasukkan sandi lagi untuk masuk kembali.</p>', 'Ya, Keluar', 'bahaya');
+      if (ya) keluar('');
+    });
+
     $('btn-masuk').addEventListener('click', masuk);
     $('in-sandi').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
-    $('btn-muat').addEventListener('click', muatDaftar);
-    $('btn-keluar').addEventListener('click', () => keluar(''));
+    $('btn-lihat-sandi').addEventListener('click', () => {
+      const kolomSandi = $('in-sandi');
+      const tampak = kolomSandi.type === 'text';
+      kolomSandi.type = tampak ? 'password' : 'text';
+      $('btn-lihat-sandi').innerHTML = tampak ? IKON.mata : IKON.mataCoret;
+    });
 
     // Kalau sesi masih ada, langsung tampilkan daftar
     if (token) { tampilkanAdmin(); }
