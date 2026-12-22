@@ -37,6 +37,7 @@
     .kartu-angkat { transition: transform .25s ease, box-shadow .25s ease; }
     .kartu-angkat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(31,41,55,.3); }
     .batang { transition: width .9s cubic-bezier(.2,.8,.2,1); }
+    .daftar-pilihan { animation: naik .18s ease both; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -270,6 +271,139 @@
       requestAnimationFrame(langkah);
     }
 
+    // ============ DROPDOWN BERTEMA ============
+    // Daftar pilihan bawaan browser digambar oleh sistem operasi dan tidak bisa diberi sudut membulat.
+    // Karena itu <select> asli disembunyikan (tetap menyimpan nilai) dan diganti tampilan yang seragam di semua perangkat.
+    const PANAH = svg('<polyline points="6 9 12 15 18 9"/>', 'w-4 h-4 text-gray-400 shrink-0');
+    const CENTANG = svg('<polyline points="20 6 9 17 4 12"/>', 'w-4 h-4 shrink-0');
+    let pilihanTerbuka = null;
+
+    function tutupPilihan() {
+      if (!pilihanTerbuka) return;
+      pilihanTerbuka.daftar.classList.add('hidden');
+      pilihanTerbuka.tombol.setAttribute('aria-expanded', 'false');
+      pilihanTerbuka = null;
+      document.removeEventListener('keydown', tombolPilihan, true);
+    }
+
+    function sorotItem(item, i) {
+      item.forEach((li, n) => li.classList.toggle('bg-kartu', n === i));
+      item.forEach((li, n) => li.classList.toggle('aktif', n === i));
+      if (item[i] && item[i].scrollIntoView) item[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    function pilihItem(sel, li) {
+      if (!li) return;
+      sel.value = li.dataset.nilai;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function tombolPilihan(e) {
+      if (!pilihanTerbuka) return;
+      const { sel, daftar, tombol } = pilihanTerbuka;
+      const item = Array.from(daftar.querySelectorAll('li'));
+      let i = item.findIndex(li => li.classList.contains('aktif'));
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        tutupPilihan(); tombol.focus();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        i = Math.max(0, Math.min(item.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+        sorotItem(item, i);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); e.stopPropagation();
+        if (i >= 0) pilihItem(sel, item[i]);
+        tutupPilihan(); tombol.focus();
+      } else if (e.key === 'Tab') {
+        tutupPilihan();
+      }
+    }
+
+    function bukaPilihan(sel, tombol, daftar) {
+      tutupPilihan();
+      daftar.innerHTML = Array.from(sel.options).map(o => {
+        const terpilih = o.value === sel.value;
+        return `<li role="option" aria-selected="${terpilih}" data-nilai="${esc(o.value)}"
+                    class="mx-1 px-3 py-2.5 rounded-lg text-sm cursor-pointer flex items-center justify-between gap-3 hover:bg-kartu ${terpilih ? 'text-aksen font-semibold' : ''}">
+                  <span>${esc(o.textContent)}</span>${terpilih ? CENTANG : ''}</li>`;
+      }).join('');
+
+      daftar.classList.remove('hidden');
+      // Buka ke atas bila ruang di bawah tidak cukup
+      const kotak = sel.closest('#modal-kartu');
+      const r = tombol.getBoundingClientRect();
+      const batasBawah = kotak ? Math.min(kotak.getBoundingClientRect().bottom, window.innerHeight) : window.innerHeight;
+      const batasAtas = kotak ? kotak.getBoundingClientRect().top : 0;
+      const keAtas = (batasBawah - r.bottom) < 230 && (r.top - batasAtas) > (batasBawah - r.bottom);
+      daftar.classList.toggle('top-full', !keAtas); daftar.classList.toggle('mt-1.5', !keAtas);
+      daftar.classList.toggle('bottom-full', keAtas); daftar.classList.toggle('mb-1.5', keAtas);
+
+      tombol.setAttribute('aria-expanded', 'true');
+      pilihanTerbuka = { sel: sel, daftar: daftar, tombol: tombol };
+      document.addEventListener('keydown', tombolPilihan, true);
+      const item = Array.from(daftar.querySelectorAll('li'));
+      sorotItem(item, Math.max(0, item.findIndex(li => li.dataset.nilai === sel.value)));
+    }
+
+    function percantik(sel) {
+      if (sel.dataset.kustom) return;
+      sel.dataset.kustom = '1';
+
+      const bungkus = document.createElement('div');
+      bungkus.className = 'bungkus-pilihan relative' + (sel.id === 'rk-tahun' ? ' min-w-[6.5rem]' : '');
+      sel.parentNode.insertBefore(bungkus, sel);
+      bungkus.appendChild(sel);
+      sel.classList.add('hidden');
+      sel.tabIndex = -1;
+
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.id = (sel.id || 'pilihan') + '-tombol';
+      tombol.setAttribute('aria-haspopup', 'listbox');
+      tombol.setAttribute('aria-expanded', 'false');
+      tombol.className = 'tombol-pilihan w-full border rounded-xl px-3 py-2.5 text-sm bg-white flex items-center justify-between gap-2 text-left ' +
+        (sel.id === 'rk-tahun' ? '' : 'mt-1');
+      tombol.innerHTML = '<span class="teks-pilihan truncate"></span>' + PANAH;
+
+      const daftar = document.createElement('ul');
+      daftar.setAttribute('role', 'listbox');
+      daftar.className = 'daftar-pilihan hidden absolute left-0 right-0 z-[70] bg-white border rounded-2xl shadow-xl py-1.5 max-h-56 overflow-y-auto';
+      bungkus.appendChild(tombol);
+      bungkus.appendChild(daftar);
+
+      const lbl = sel.id ? document.querySelector('label[for="' + sel.id + '"]') : null;
+      if (lbl) lbl.setAttribute('for', tombol.id);
+
+      const teks = tombol.querySelector('.teks-pilihan');
+      const sinkron = () => { const o = sel.options[sel.selectedIndex]; teks.textContent = o ? o.textContent : ''; };
+      sel.addEventListener('change', sinkron);
+      new MutationObserver(sinkron).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected'] });
+      sinkron();
+
+      tombol.addEventListener('click', () => {
+        if (pilihanTerbuka && pilihanTerbuka.tombol === tombol) tutupPilihan();
+        else bukaPilihan(sel, tombol, daftar);
+      });
+      tombol.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' && !pilihanTerbuka) { e.preventDefault(); bukaPilihan(sel, tombol, daftar); }
+      });
+      daftar.addEventListener('click', e => {
+        const li = e.target.closest('li');
+        if (!li) return;
+        pilihItem(sel, li);
+        tutupPilihan();
+        tombol.focus();
+      });
+    }
+
+    function percantikSemua(akar) {
+      (akar || document).querySelectorAll('select:not([data-kustom])').forEach(percantik);
+    }
+
+    document.addEventListener('click', e => {
+      if (pilihanTerbuka && !e.target.closest('.bungkus-pilihan')) tutupPilihan();
+    });
+
     // ============ MODAL BERTEMA ============
     const GAYA = {
       utama: 'bg-aksen text-white',
@@ -299,8 +433,11 @@
           <p id="modal-galat" class="hidden mt-3 text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2"></p>
           <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">${tombol}</div>`;
 
+        percantikSemua(kartuModal);
+
         let sibuk = false;
         const tutup = nilai => {
+          tutupPilihan();
           lapisan.classList.add('hidden');
           lapisan.classList.remove('flex');
           document.body.classList.remove('overflow-hidden');
@@ -591,9 +728,10 @@
       const infoWaktu = tunggu
         ? `<p class="text-xs mt-1 ${tunggu.mendesak ? 'text-red-600 font-semibold' : 'text-amber-700'}">${esc(tunggu.teks)}</p>` : '';
       const ikonBtn = 'w-8 h-8 rounded-full flex items-center justify-center border';
-      const gayaMuncul = tunda >= 0 ? `muncul" style="--tunda:${tunda}ms` : '';
+      const kelasMuncul = tunda >= 0 ? ' muncul' : '';
+      const gayaTunda = tunda >= 0 ? ` style="--tunda:${tunda}ms"` : '';
       return `
-        <article class="kartu-angkat ${gayaMuncul} bg-kartu rounded-2xl p-4 text-sm">
+        <article class="kartu-angkat${kelasMuncul} bg-kartu rounded-2xl p-5 text-sm"${gayaTunda}>
           <div class="flex items-start justify-between gap-2">
             <p class="font-bold">${esc(p.no_invoice)}</p>
             <span class="text-[11px] font-semibold rounded-full px-2.5 py-1 ${WARNA[p.status_pesanan] || 'bg-gray-200 text-gray-600'}">${esc(p.status_pesanan)}</span>
@@ -903,6 +1041,7 @@
             <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">${g.judul}</p>
             <div class="space-y-3">${g.kunci.map(k => bidangParam(k)).join('')}</div>
           </div>`).join('');
+        percantikSemua($('atur-param'));
         $('atur-param').dataset.siap = '1';
         $('atur-param').dataset.versi = JSON.stringify(meta.parameter);
       }
@@ -1073,6 +1212,8 @@
       kolomSandi.type = tampak ? 'password' : 'text';
       $('btn-lihat-sandi').innerHTML = tampak ? IKON.mata : IKON.mataCoret;
     });
+
+    percantikSemua(document);
 
     // Kalau sesi masih ada, langsung tampilkan daftar
     if (token) { tampilkanAdmin(); }
