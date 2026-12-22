@@ -17,9 +17,53 @@
     }
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { -webkit-tap-highlight-color: transparent; }
+    section[id] { scroll-margin-top: 8px; }
+
+    /* Muncul saat digulir */
+    .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .65s ease, transform .75s cubic-bezier(.2,.7,.2,1); transition-delay: var(--tunda, 0ms); }
+    .js .reveal.terlihat { opacity: 1; transform: none; }
+
+    /* Muncul saat dimuat */
+    @keyframes muncul-naik { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .muncul { animation: muncul-naik .55s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--tunda, 0ms); }
+    @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.14); opacity: 1; } 100% { transform: scale(1); } }
+    .pop { animation: pop .55s cubic-bezier(.2,.9,.3,1.2) both; }
+
+    /* Foto galeri memudar masuk */
+    .gambar-muncul { opacity: 0; transform: scale(1.04); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--tunda, 0ms); }
+    .gambar-muncul.siap { opacity: 1; transform: none; }
+
+    /* Interaksi tombol dan kartu */
+    button, a { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease; }
+    button:active:not(:disabled), a.tekan:active { transform: scale(.97); }
+    .kartu-angkat { transition: transform .3s ease, box-shadow .3s ease; }
+    .kartu-angkat:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -16px rgba(31,41,55,.35); }
+
+    /* Kerangka saat memuat */
+    .skeleton { background: linear-gradient(90deg, #F3F4F6 25%, #E9EAEC 37%, #F3F4F6 63%); background-size: 400% 100%; animation: kilau 1.4s ease infinite; border-radius: 1rem; }
+    @keyframes kilau { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+    /* Bilah progres dan navigasi aktif */
+    #progres { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: #C9A24B; transform: scaleX(0); transform-origin: left; z-index: 60; }
+    nav a { position: relative; }
+    nav a::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 0; height: 2px; background: #C9A24B; border-radius: 2px; transition: width .3s ease, left .3s ease; }
+    nav a.nav-aktif { color: #C9A24B; font-weight: 600; }
+    nav a.nav-aktif::after { width: 50%; left: 25%; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
 </head>
 
 <body class="font-sans text-gelap bg-white pb-24" style="padding-top: env(safe-area-inset-top, 0px)">
+  <div id="progres"></div>
 
   <!-- HEADER -->
   <header class="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
@@ -36,39 +80,39 @@
 
     <!-- BERANDA -->
     <section id="beranda" class="pt-4 pb-10">
-      <p class="text-[11px] tracking-[0.25em] text-aksen font-semibold">GRADUATION PHOTOGRAPHY</p>
-      <h1 class="text-4xl font-bold leading-tight mt-2">
+      <p class="muncul text-[11px] tracking-[0.25em] text-aksen font-semibold">GRADUATION PHOTOGRAPHY</p>
+      <h1 class="muncul text-4xl font-bold leading-tight mt-2" style="--tunda:90ms">
         Capture Your <span class="italic font-normal text-aksen">Moment.</span>
       </h1>
-      <p class="text-sm text-gray-500 mt-3 max-w-md">
+      <p class="muncul text-sm text-gray-500 mt-3 max-w-md" style="--tunda:180ms">
         Simpan cerita wisudamu dalam bingkai yang hangat, jujur, dan tak terlupakan.
       </p>
 
       <div id="galeri" class="flex gap-3 mt-6"></div>
 
-      <a href="#paket"
-         class="block text-center mt-6 bg-aksen text-white font-semibold text-sm py-3.5 rounded-full shadow">
+      <a href="#paket" style="--tunda:700ms"
+         class="tekan muncul block text-center mt-6 bg-aksen text-white font-semibold text-sm py-3.5 rounded-full shadow">
         Pesan Sekarang →
       </a>
     </section>
 
     <!-- KATALOG PAKET -->
-    <section id="paket" class="py-8">
+    <section id="paket" class="py-8 reveal">
       <h2 class="text-2xl font-bold">Paket Foto Wisuda</h2>
       <p class="text-sm text-gray-500 mt-1">Pilih paket yang sesuai kebutuhanmu.</p>
 
       <div id="daftar-paket" class="grid gap-4 mt-5 md:grid-cols-2 lg:grid-cols-3">
-        <p class="text-sm text-gray-400">Memuat paket...</p>
+        <div class="skeleton h-52"></div><div class="skeleton h-52"></div><div class="skeleton h-52 hidden md:block"></div>
       </div>
 
       <div class="mt-5 bg-kartu rounded-2xl p-4 text-sm">
         <span class="font-semibold">Biaya tambahan (overtime):</span>
-        Rp20.000 untuk setiap 10 menit kelebihan durasi.
+        <span id="teks-overtime">Rp20.000</span> untuk setiap 10 menit kelebihan durasi.
       </div>
     </section>
 
     <!-- CEK JADWAL -->
-    <section id="jadwal" class="py-8">
+    <section id="jadwal" class="py-8 reveal">
       <h2 class="text-2xl font-bold">Cek Jadwal</h2>
       <p class="text-sm text-gray-500 mt-1">Pilih wilayah dan tanggal, lalu ketuk jam yang tersedia.</p>
 
@@ -100,7 +144,7 @@
     </section>
 
     <!-- FORMULIR PEMESANAN -->
-    <section id="pesan" class="py-8">
+    <section id="pesan" class="py-8 reveal">
       <h2 class="text-2xl font-bold">Formulir Pemesanan</h2>
       <p class="text-sm text-gray-500 mt-1">Pilih paket dan jam terlebih dahulu, lalu lengkapi data di bawah.</p>
 
@@ -131,7 +175,7 @@
           <label for="f-email" class="text-sm font-semibold block mb-1">Email</label>
           <input id="f-email" type="email" autocomplete="email"
                  class="w-full border rounded-xl px-4 py-3 text-sm">
-          <p class="text-xs text-gray-500 mt-1">Hasil foto dan invoice akan dikirim ke email ini.</p>
+          <p class="text-xs text-gray-500 mt-1">Hasil foto dan invoice dikirim ke email ini.</p>
         </div>
         <div>
           <label for="f-lokasi" class="text-sm font-semibold block mb-1">Lokasi foto</label>
@@ -173,7 +217,7 @@
 
       <div id="sukses" class="hidden mt-5 bg-kartu rounded-2xl p-5 text-sm">
         <div class="flex items-center gap-3">
-          <span class="w-9 h-9 rounded-full bg-aksen text-white flex items-center justify-center text-lg font-bold">✓</span>
+          <span class="pop w-9 h-9 rounded-full bg-aksen text-white flex items-center justify-center text-lg font-bold">✓</span>
           <p class="font-bold text-lg">Pesanan terkirim</p>
         </div>
 
@@ -213,7 +257,7 @@
     </section>
 
     <!-- LACAK PESANAN -->
-    <section id="lacak" class="py-8">
+    <section id="lacak" class="py-8 reveal">
       <h2 class="text-2xl font-bold">Lacak Pesanan</h2>
       <p class="text-sm text-gray-500 mt-1">Masukkan nomor invoice dan 4 digit terakhir nomor WhatsApp yang kamu pakai saat memesan.</p>
 
@@ -255,9 +299,9 @@
     </section>
 
     <!-- SYARAT DAN KETENTUAN -->
-    <section id="syarat" class="py-8">
+    <section id="syarat" class="py-8 reveal">
       <h2 class="text-2xl font-bold">Syarat dan Ketentuan</h2>
-      <ul class="mt-4 space-y-3 text-sm list-disc pl-5 text-gray-700">
+      <ul id="daftar-syarat" class="mt-4 space-y-3 text-sm list-disc pl-5 text-gray-700">
         <li>Lihat dulu tone, warna, dan gaya foto pada portofolio Instagram @rrc.graduation.</li>
         <li>Klien tidak dapat meminta tone atau warna foto, tetapi boleh memberikan referensi pose.</li>
         <li>Reservasi jadwal maksimal H-3 sebelum acara, selama slot tersedia.</li>
@@ -323,8 +367,9 @@
         const target = kolom.reduce((a, b) => (b.tinggi < a.tinggi ? b : a));
         target.tinggi += tinggiRelatif;
         target.html += `
-          <img src="assets/${foto.f}" alt="Foto wisuda ${i + 1}" loading="lazy"
-               class="w-full ${rasio} object-cover rounded-2xl bg-kartu"
+          <img src="assets/${foto.f}" alt="Foto wisuda ${i + 1}" loading="lazy" style="--tunda:${(i % 4) * 70}ms"
+               class="gambar-muncul w-full ${rasio} object-cover rounded-2xl bg-kartu"
+               onload="this.classList.add('siap')"
                onerror="this.style.display='none'">`;
       });
 
@@ -346,7 +391,7 @@
     // ============ KATALOG PAKET ============
     const rupiah = angka => 'Rp' + Number(angka).toLocaleString('id-ID');
 
-    function kartuPaket(p) {
+    function kartuPaket(p, i) {
       const fasilitas = String(p.fasilitas || '')
         .split(';').map(s => s.trim()).filter(Boolean);
 
@@ -358,7 +403,7 @@
       ];
 
       return `
-        <article class="bg-kartu rounded-2xl p-5 flex flex-col">
+        <article class="reveal kartu-angkat bg-kartu rounded-2xl p-5 flex flex-col" style="--tunda:${(i % 6) * 80}ms">
           <h3 class="font-bold text-lg">${p.nama_paket}</h3>
           <p class="text-aksen font-bold text-2xl mt-1">${rupiah(p.harga)}</p>
           <ul class="mt-3 space-y-1.5 text-sm text-gray-700 list-disc pl-5 flex-1">
@@ -378,6 +423,7 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.pesan);
         wadah.innerHTML = json.data.map(kartuPaket).join('');
+        amatiReveal(wadah);
 
         document.querySelectorAll('.btn-pilih-paket').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -406,14 +452,15 @@
     let wilayahDipilih = '';
     let tanggalDicek = '';
 
-    (function aturTanggalMin() {
+    function aturTanggalMin(hari) {
       const d = new Date();
-      d.setDate(d.getDate() + 3);
+      d.setDate(d.getDate() + hari);
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       document.getElementById('input-tanggal').min = `${yyyy}-${mm}-${dd}`;
-    })();
+    }
+    aturTanggalMin(3);
 
     document.querySelectorAll('.btn-wilayah').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -435,7 +482,7 @@
 
       if (!data.buka) {
         wadah.innerHTML = `
-          <div class="bg-kartu rounded-2xl p-4 text-sm">
+          <div class="muncul bg-kartu rounded-2xl p-4 text-sm">
             <p class="font-semibold">Tanggal ini belum bisa dipesan</p>
             <p class="text-gray-600 mt-1">${data.alasan}</p>
           </div>`;
@@ -458,7 +505,7 @@
       }).join('');
 
       wadah.innerHTML = `
-        <div class="bg-kartu rounded-2xl p-4">
+        <div class="muncul bg-kartu rounded-2xl p-4">
           <p class="text-sm font-semibold">Slot tersedia</p>
           <p class="text-xs text-gray-500">Sisa kuota hari ini: ${data.sisa_kuota} klien. Ketuk jam untuk memilih.</p>
           ${bagian}
@@ -525,6 +572,37 @@
       });
     }
 
+    // Nilai bawaan dipakai bila data dari server belum tersedia
+    const INFO_BAWAAN = { NOMINAL_DP: 100000, OVERTIME_PER_10_MENIT: 20000, BATAS_RESERVASI_HARI: 3,
+      MASA_AKTIF_TAUTAN_HARI: 30, ESTIMASI_EDIT_HARI: 4, BATAS_TUNGGU_JAM: 24 };
+
+    function renderSyarat(info) {
+      const i = Object.assign({}, INFO_BAWAAN);
+      Object.keys(info || {}).forEach(k => { if (info[k] !== '' && info[k] != null && k in INFO_BAWAAN) i[k] = Number(info[k]); });
+      const butir = [
+        'Lihat dulu tone, warna, dan gaya foto pada portofolio Instagram @rrc.graduation.',
+        'Klien tidak dapat meminta tone atau warna foto, tetapi boleh memberikan referensi pose.',
+        `Reservasi jadwal maksimal H-${i.BATAS_RESERVASI_HARI} sebelum acara, selama slot tersedia.`,
+        `Jadwal terkunci setelah membayar uang muka ${rupiah(i.NOMINAL_DP)}.`,
+        'Pembatalan sepihak oleh klien membuat uang muka hangus (tidak dapat dikembalikan).'
+      ];
+      if (i.BATAS_TUNGGU_JAM > 0) {
+        butir.push(`Pesanan yang uang mukanya belum terverifikasi dalam ${i.BATAS_TUNGGU_JAM} jam dibatalkan otomatis dan slotnya dibuka kembali.`);
+      }
+      butir.push(`Estimasi hasil suntingan maksimal H+${i.ESTIMASI_EDIT_HARI} setelah sesi foto.`);
+      butir.push(`Hasil dikirim lewat email berupa tautan Google Drive yang aktif selama ${i.MASA_AKTIF_TAUTAN_HARI} hari sejak dikirim.`);
+      document.getElementById('daftar-syarat').innerHTML = butir.map(t => `<li>${t}</li>`).join('');
+      document.getElementById('teks-overtime').textContent = rupiah(i.OVERTIME_PER_10_MENIT);
+      return i;
+    }
+
+    function terapkanInfo(info) {
+      const i = renderSyarat(info);
+      aturTanggalMin(i.BATAS_RESERVASI_HARI);
+      const hari = document.querySelector('#jadwal .text-xs.text-gray-500.mt-1');
+      if (hari) hari.textContent = `Reservasi maksimal H-${i.BATAS_RESERVASI_HARI} sebelum acara.`;
+    }
+
     let waAdmin = '';
 
     async function muatInfoPembayaran() {
@@ -533,6 +611,7 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.pesan);
         waAdmin = String(json.data.NO_WA_ADMIN || '').replace(/\D/g, '');
+        terapkanInfo(json.data);
         if (json.data.NOMINAL_DP) {
           document.getElementById('info-dp').textContent = rupiah(json.data.NOMINAL_DP);
         }
@@ -720,7 +799,7 @@
     function tampilStatus(d) {
       const wadah = document.getElementById('hasil-lacak');
       const ringkas = `
-        <div class="bg-kartu rounded-2xl p-4 text-sm space-y-1">
+        <div class="muncul bg-kartu rounded-2xl p-4 text-sm space-y-1">
           <p class="font-bold text-lg">${esc(d.no_invoice)}</p>
           <p><span class="font-semibold">Paket:</span> ${esc(d.nama_paket)}</p>
           <p><span class="font-semibold">Wilayah:</span> ${esc(d.wilayah)}</p>
@@ -740,7 +819,7 @@
             ? 'bg-aksen text-white'
             : aktif ? 'bg-white border-2 border-aksen text-aksen' : 'bg-gray-200 text-gray-400';
           const teks = (selesai || aktif) ? 'text-gelap font-semibold' : 'text-gray-400';
-          return `<li class="flex items-center gap-3">
+          return `<li class="muncul flex items-center gap-3" style="--tunda:${i * 90 + 120}ms">
             <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${bulat}">${selesai ? '✓' : i + 1}</span>
             <span class="text-sm ${teks}">${esc(t)}${aktif ? ' (sedang berjalan)' : ''}</span>
           </li>`;
@@ -761,6 +840,12 @@
           </div>`;
       }
 
+      if (!hasil && d.tahap_ke === TAHAP.length - 1) {
+        hasil = `
+          <div class="muncul mt-4 bg-kartu rounded-2xl p-4 text-sm text-gray-600">
+            Tautan hasil foto sudah tidak aktif. Hubungi admin lewat WhatsApp bila kamu masih membutuhkannya.
+          </div>`;
+      }
       wadah.innerHTML = ringkas + garis + hasil;
     }
 
@@ -877,6 +962,53 @@
       document.getElementById('paket').scrollIntoView({ behavior: 'smooth' });
     });
 
+    // ============ ANIMASI ============
+    const kurangGerak = !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pengamatReveal = null;
+
+    if ('IntersectionObserver' in window && !kurangGerak) {
+      pengamatReveal = new IntersectionObserver(daftar => {
+        daftar.forEach(e => {
+          if (e.isIntersecting) { e.target.classList.add('terlihat'); pengamatReveal.unobserve(e.target); }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    }
+
+    function amatiReveal(akar) {
+      (akar || document).querySelectorAll('.reveal:not(.terlihat)').forEach(el => {
+        if (pengamatReveal) pengamatReveal.observe(el); else el.classList.add('terlihat');
+      });
+    }
+    amatiReveal();
+
+    // Menu bawah menandai bagian yang sedang dilihat
+    (function pantauBagian() {
+      if (!('IntersectionObserver' in window)) return;
+      const tautan = {};
+      document.querySelectorAll('nav a[href^="#"]').forEach(a => { tautan[a.getAttribute('href').slice(1)] = a; });
+      const pengamat = new IntersectionObserver(daftar => {
+        daftar.forEach(e => {
+          if (!e.isIntersecting) return;
+          Object.keys(tautan).forEach(k => tautan[k].classList.toggle('nav-aktif', k === e.target.id));
+        });
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      Object.keys(tautan).forEach(id => { const el = document.getElementById(id); if (el) pengamat.observe(el); });
+    })();
+
+    // Bilah progres gulir
+    (function bilahProgres() {
+      const bar = document.getElementById('progres');
+      let menunggu = false;
+      const perbarui = () => {
+        const h = document.documentElement;
+        const maks = h.scrollHeight - h.clientHeight;
+        bar.style.transform = 'scaleX(' + (maks > 0 ? Math.min(h.scrollTop / maks, 1) : 0) + ')';
+        menunggu = false;
+      };
+      window.addEventListener('scroll', () => { if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); } }, { passive: true });
+    })();
+
+    renderSyarat(null);
     tampilkanKartuTerakhir();
   </script>
 </body>

@@ -18,6 +18,30 @@
     }
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    html { scroll-behavior: smooth; }
+    button, a { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease; }
+    button:active:not(:disabled) { transform: scale(.97); }
+    @keyframes naik { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes masuk-kartu { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes redup { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .muncul { animation: naik .45s ease both; animation-delay: var(--tunda, 0ms); }
+    .login-kartu { animation: masuk-kartu .65s cubic-bezier(.2,.8,.2,1) both; }
+    .melayang { animation: melayang 8s ease-in-out infinite; }
+    .tab-isi { animation: naik .35s ease both; }
+    #modal.flex { animation: redup .2s ease both; }
+    #modal.flex #modal-kartu { animation: masuk-kartu .3s cubic-bezier(.2,.8,.2,1) both; }
+    .toast-masuk { animation: naik .3s ease both; }
+    .kartu-angkat { transition: transform .25s ease, box-shadow .25s ease; }
+    .kartu-angkat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(31,41,55,.3); }
+    .batang { transition: width .9s cubic-bezier(.2,.8,.2,1); }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 
 <body class="font-sans text-gelap bg-white" style="padding-top: env(safe-area-inset-top, 0px)">
@@ -25,10 +49,10 @@
   <!-- ================= LAYAR LOGIN ================= -->
   <section id="layar-login" class="min-h-screen flex items-center justify-center p-5 relative overflow-hidden"
            style="background: linear-gradient(160deg, #FBF4E2 0%, #FFFFFF 45%, #F3E7C6 100%)">
-    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-aksen/20 blur-3xl"></div>
-    <div class="absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-aksen/25 blur-3xl"></div>
+    <div class="melayang absolute -top-24 -left-24 w-72 h-72 rounded-full bg-aksen/20 blur-3xl"></div>
+    <div class="melayang absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-aksen/25 blur-3xl" style="animation-delay:-4s"></div>
 
-    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-white/70 p-8">
+    <div class="login-kartu relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-white/70 p-8">
       <div class="w-20 h-20 mx-auto rounded-full bg-kartu shadow-inner flex items-center justify-center">
         <img src="assets/logo.png?v=4" alt="Logo RRC Graduation" width="56" height="56" class="w-14 h-14 object-contain">
       </div>
@@ -40,7 +64,7 @@
         <div class="relative mt-1.5">
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" id="ikon-kunci"></span>
           <input id="in-sandi" type="password" placeholder="Masukkan sandi" autocomplete="current-password"
-                 class="w-full border rounded-2xl pl-11 pr-11 py-3 text-sm bg-kartu/60 focus:bg-white outline-none focus:ring-2 focus:ring-aksen">
+                 class="w-full border rounded-2xl pl-11 pr-11 py-3 text-sm bg-kartu/60 focus:bg-white outline-none focus:ring-2 focus:ring-aksen transition">
           <button type="button" id="btn-lihat-sandi" aria-label="Tampilkan atau sembunyikan sandi"
                   class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"></button>
         </div>
@@ -69,19 +93,101 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-5 pt-5 pb-16">
-      <div class="flex gap-2">
-        <button type="button" id="btn-tambah"
-                class="flex-1 flex items-center justify-center gap-2 bg-aksen text-white text-sm font-semibold rounded-full py-2.5"><span id="ikon-plus"></span>Tambah Pesanan</button>
-        <button type="button" id="btn-muat"
-                class="flex-1 text-sm font-semibold rounded-full py-2.5 border border-gelap">Muat Ulang</button>
+      <div id="tab-bar" class="flex bg-kartu rounded-full p-1 text-xs font-semibold">
+        <button type="button" data-tab="pesanan" class="tombol-tab flex-1 rounded-full py-2">Pesanan</button>
+        <button type="button" data-tab="rekap" class="tombol-tab flex-1 rounded-full py-2">Rekap</button>
+        <button type="button" data-tab="atur" class="tombol-tab flex-1 rounded-full py-2">Pengaturan</button>
       </div>
 
-      <div id="ringkasan" class="grid grid-cols-2 gap-3 mt-5"></div>
-      <div id="filter" class="flex gap-2 overflow-x-auto mt-5 pb-1"></div>
-      <input id="in-cari" type="search" placeholder="Cari invoice, nama, atau kampus"
-             class="w-full border rounded-xl px-4 py-2.5 text-sm mt-3">
-      <div id="bar-massal" class="mt-3"></div>
-      <div id="daftar" class="mt-4 space-y-4"></div>
+      <!-- ===== TAB PESANAN ===== -->
+      <div id="tab-pesanan" class="tab-isi mt-5">
+        <div class="flex gap-2">
+          <button type="button" id="btn-tambah"
+                  class="flex-1 flex items-center justify-center gap-2 bg-aksen text-white text-sm font-semibold rounded-full py-2.5"><span id="ikon-plus"></span>Tambah Pesanan</button>
+          <button type="button" id="btn-muat" class="flex-1 text-sm font-semibold rounded-full py-2.5 border border-gelap">Muat Ulang</button>
+        </div>
+
+        <div id="banner-berkas" class="mt-4"></div>
+        <div id="ringkasan" class="grid grid-cols-2 gap-3 mt-4"></div>
+        <div id="filter" class="flex gap-2 overflow-x-auto mt-5 pb-1"></div>
+        <input id="in-cari" type="search" placeholder="Cari invoice, nama, atau kampus"
+               class="w-full border rounded-xl px-4 py-2.5 text-sm mt-3">
+        <div id="bar-massal" class="mt-3"></div>
+        <div id="daftar" class="mt-4 space-y-4"></div>
+      </div>
+
+      <!-- ===== TAB REKAP ===== -->
+      <div id="tab-rekap" class="hidden tab-isi mt-5">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Rekap Pendapatan</h2>
+          <select id="rk-tahun" class="border rounded-xl px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div id="rk-ringkas" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4"></div>
+        <div id="rk-bulan" class="mt-5 space-y-2.5"></div>
+        <button type="button" id="btn-csv" class="mt-5 w-full text-sm font-semibold rounded-full py-2.5 border border-gelap">Unduh CSV</button>
+        <p class="text-xs text-gray-500 mt-3 leading-relaxed">
+          Pendapatan adalah pembayaran yang sudah diverifikasi pada bulan tersebut. Jumlah sesi dan sisa tagihan dihitung menurut bulan tanggal sesi,
+          tanpa pesanan yang dibatalkan. Menghapus sebuah pesanan juga menghapus catatan pembayarannya dari rekap ini.
+        </p>
+      </div>
+
+      <!-- ===== TAB PENGATURAN ===== -->
+      <div id="tab-atur" class="hidden tab-isi mt-5 space-y-5">
+
+        <section class="bg-kartu rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold">Paket dan Harga</h2>
+              <p class="text-xs text-gray-500">Perubahan langsung tampil di web. Harga baru hanya berlaku untuk pesanan berikutnya.</p>
+            </div>
+            <button type="button" id="btn-paket-baru" class="shrink-0 text-xs font-semibold bg-aksen text-white rounded-full px-3.5 py-2">Tambah Paket</button>
+          </div>
+          <div id="atur-paket" class="mt-3 space-y-2.5"></div>
+        </section>
+
+        <section class="bg-kartu rounded-2xl p-4">
+          <h2 class="font-bold">Data Usaha dan Aturan</h2>
+          <p class="text-xs text-gray-500">Nilai di sini dipakai oleh web pemesanan, jadwal, dan email otomatis.</p>
+          <div id="atur-param" class="mt-3 space-y-5"></div>
+          <button type="button" id="btn-simpan-param" class="mt-5 w-full bg-aksen text-white text-sm font-semibold rounded-full py-3">Simpan Pengaturan</button>
+        </section>
+
+        <section class="bg-kartu rounded-2xl p-4">
+          <h2 class="font-bold">Tutup Tanggal</h2>
+          <p class="text-xs text-gray-500">Gunakan saat fotografer berhalangan atau libur. Tanggal yang ditutup tidak bisa dipesan klien.</p>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <label for="tt-tanggal" class="text-xs font-semibold text-gray-600">Tanggal</label>
+              <input id="tt-tanggal" type="date" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white">
+            </div>
+            <div>
+              <label for="tt-wilayah" class="text-xs font-semibold text-gray-600">Wilayah</label>
+              <select id="tt-wilayah" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white">
+                <option value="Semua">Semua wilayah</option>
+                <option value="Wonosobo">Wonosobo</option>
+                <option value="Yogyakarta">Yogyakarta</option>
+              </select>
+            </div>
+          </div>
+          <input id="tt-alasan" type="text" maxlength="120" placeholder="Alasan (hanya terlihat admin)"
+                 class="w-full border rounded-xl px-3 py-2.5 text-sm mt-3 bg-white">
+          <button type="button" id="btn-tutup" class="mt-3 w-full border border-gelap text-sm font-semibold rounded-full py-2.5">Tutup Tanggal Ini</button>
+          <div id="atur-tutup" class="mt-4 space-y-2"></div>
+        </section>
+
+        <section class="bg-kartu rounded-2xl p-4">
+          <h2 class="font-bold">Keamanan</h2>
+          <p class="text-xs text-gray-500">Ganti sandi admin. Setelah diganti, perangkat lain otomatis keluar.</p>
+          <div class="mt-3 space-y-3">
+            <input id="sn-lama" type="password" placeholder="Sandi saat ini" autocomplete="current-password" class="w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <input id="sn-baru" type="password" placeholder="Sandi baru (minimal 8, huruf dan angka)" autocomplete="new-password" class="w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <input id="sn-ulang" type="password" placeholder="Ulangi sandi baru" autocomplete="new-password" class="w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <label class="flex items-center gap-2 text-xs text-gray-600"><input id="sn-lihat" type="checkbox" class="w-4 h-4"> Tampilkan sandi</label>
+            <p id="sn-pesan" class="text-sm text-red-600 hidden"></p>
+            <button type="button" id="btn-ganti-sandi" class="w-full border border-gelap text-sm font-semibold rounded-full py-2.5">Ganti Sandi</button>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -96,13 +202,16 @@
     // ============ PENGATURAN ============
     const API_URL = 'https://script.google.com/macros/s/AKfycbwJGO9IZilR4p68GqdXvT65Oi24Fv1boERsrYBahFLhU2cWQ-UPk4a-lVdP26klV2qdwg/exec';
     const KUNCI_TOKEN = 'rrc_admin_token';
+    const kurangGerak = !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let token = '';
     try { token = sessionStorage.getItem(KUNCI_TOKEN) || ''; } catch (e) { /* diabaikan */ }
     let pesanan = [];
-    let meta = { paket: [], jam: { Pagi: [], Sore: [] }, status: [] };
+    let meta = { paket: [], jam: { Pagi: [], Sore: [] }, status: [], tutup: [], parameter: {}, atur: {} };
     let filterAktif = 'semua';
     let kataCari = '';
+    let tabAktif = 'pesanan';
+    let dataRekap = null;
 
     // ============ BANTU ============
     const $ = id => document.getElementById(id);
@@ -112,6 +221,7 @@
     const tanggalID = t => t
       ? new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
       : '-';
+    const hariIniWIB = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
 
     const svg = (isi, kelas) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="${kelas || 'w-4 h-4'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${isi}</svg>`;
     const IKON = {
@@ -128,8 +238,10 @@
 
     function toast(teks, merah) {
       const el = $('toast');
+      el.className = 'hidden';
+      void el.offsetWidth;
       el.textContent = teks;
-      el.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg ' +
+      el.className = 'toast-masuk fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg ' +
         (merah ? 'bg-red-600' : 'bg-gelap');
       clearTimeout(toast.t);
       toast.t = setTimeout(() => el.classList.add('hidden'), 3500);
@@ -144,6 +256,18 @@
       const json = await res.json();
       if (json.sesi_habis) keluar('Sesi berakhir. Silakan masuk lagi.');
       return json;
+    }
+
+    function animasiAngka(el, target) {
+      if (kurangGerak || !target) { el.textContent = target; return; }
+      const mulai = performance.now(), durasi = 650;
+      el.textContent = 0;
+      const langkah = t => {
+        const p = Math.min((t - mulai) / durasi, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(langkah);
+      };
+      requestAnimationFrame(langkah);
     }
 
     // ============ MODAL BERTEMA ============
@@ -164,12 +288,12 @@
     function modal(opsi) {
       return new Promise(resolve => {
         const lapisan = $('modal');
-        const kartu = $('modal-kartu');
+        const kartuModal = $('modal-kartu');
         const tombol = opsi.tombol.map((t, i) =>
           `<button type="button" data-i="${i}" class="modal-btn text-sm font-semibold rounded-full px-5 py-2.5 ${GAYA[t.gaya || 'garis']}">${esc(t.teks)}</button>`
         ).join('');
 
-        kartu.innerHTML = `
+        kartuModal.innerHTML = `
           <h3 class="text-lg font-bold">${esc(opsi.judul)}</h3>
           <div class="mt-3 text-sm text-gray-700">${opsi.isi || ''}</div>
           <p id="modal-galat" class="hidden mt-3 text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2"></p>
@@ -189,12 +313,12 @@
         document.addEventListener('keydown', saatKey);
         lapisan.onclick = e => { if (e.target === lapisan && !sibuk) tutup('batal'); };
 
-        kartu.querySelectorAll('.modal-btn').forEach(btn => {
+        kartuModal.querySelectorAll('.modal-btn').forEach(btn => {
           btn.addEventListener('click', async () => {
             const t = opsi.tombol[Number(btn.dataset.i)];
             if (t.nilai !== 'batal' && opsi.saatTekan) {
               sibuk = true;
-              const semua = kartu.querySelectorAll('.modal-btn');
+              const semua = kartuModal.querySelectorAll('.modal-btn');
               const label = btn.textContent;
               semua.forEach(b => { b.disabled = true; b.classList.add('opacity-60'); });
               btn.textContent = 'Memproses...';
@@ -214,8 +338,8 @@
         lapisan.classList.remove('hidden');
         lapisan.classList.add('flex');
         document.body.classList.add('overflow-hidden');
-        if (opsi.setelahTampil) opsi.setelahTampil(kartu);
-        const pertama = kartu.querySelector('input:not([type=checkbox]), select');
+        if (opsi.setelahTampil) opsi.setelahTampil(kartuModal);
+        const pertama = kartuModal.querySelector('input:not([type=checkbox]), select');
         if (pertama) pertama.focus();
       });
     }
@@ -228,11 +352,10 @@
         return false;
       }
       toast(json.pesan || 'Berhasil.');
-      await muatDaftar();
+      await muatDaftar(false);
       return true;
     }
 
-    // Konfirmasi sederhana. Kalau ada badan, aksinya dijalankan saat tombol utama ditekan
     function konfirmasi(judul, isi, label, gaya, badan) {
       return modal({
         judul: judul,
@@ -247,12 +370,14 @@
       toast('Memproses...');
       try {
         const json = await kirim(badan);
-        if (!json.ok) { if (!json.sesi_habis) toast(json.pesan || 'Gagal.', true); return; }
+        if (!json.ok) { if (!json.sesi_habis) toast(json.pesan || 'Gagal.', true); return false; }
         toast(json.pesan || 'Berhasil.');
-        await muatDaftar();
+        await muatDaftar(false);
+        return true;
       } catch (err) {
         toast('Gagal terhubung. Coba lagi.', true);
         console.error(err);
+        return false;
       }
     }
 
@@ -293,22 +418,43 @@
     async function tampilkanAdmin() {
       $('layar-login').classList.add('hidden');
       $('layar-admin').classList.remove('hidden');
-      await muatDaftar();
+      pilihTab('pesanan');
+      await muatDaftar(true);
     }
 
-    // ============ DAFTAR PESANAN ============
-    async function muatDaftar() {
-      $('daftar').innerHTML = '<p class="text-sm text-gray-500">Memuat pesanan...</p>';
+    // ============ TAB ============
+    function pilihTab(k) {
+      tabAktif = k;
+      ['pesanan', 'rekap', 'atur'].forEach(t => {
+        $('tab-' + t).classList.toggle('hidden', t !== k);
+        const b = document.querySelector(`[data-tab="${t}"]`);
+        b.className = 'tombol-tab flex-1 rounded-full py-2 ' +
+          (t === k ? 'bg-white text-gelap shadow' : 'text-gray-500');
+      });
+      if (k === 'rekap') muatRekap();
+    }
+
+    // ============ MUAT DATA ============
+    async function muatDaftar(animasi) {
+      if (animasi) $('daftar').innerHTML = '<p class="text-sm text-gray-500">Memuat pesanan...</p>';
       try {
         const json = await kirim({ aksi: 'admin_daftar' });
         if (!json.ok) throw new Error(json.pesan);
         pesanan = json.data.pesanan.slice().sort((a, b) => String(b.tanggal_pesan).localeCompare(String(a.tanggal_pesan)));
-        meta = { paket: json.data.paket, jam: json.data.jam, status: json.data.status };
-        gambar();
+        meta = {
+          paket: json.data.paket, jam: json.data.jam, status: json.data.status,
+          tutup: json.data.tutup, parameter: json.data.parameter, atur: json.data.atur
+        };
+        gambar(animasi);
+        gambarPengaturan();
       } catch (err) {
         $('daftar').innerHTML = `<p class="text-sm text-red-600">${esc(err.message || 'Gagal memuat pesanan.')}</p>`;
       }
     }
+
+    // ============ TAB PESANAN ============
+    const berkasLewat = p => p.status_pesanan === 'Selesai dan Siap Diunduh' && !!p.link_hasil_foto &&
+      !!p.tanggal_hapus && p.tanggal_hapus <= hariIniWIB();
 
     const FILTER = [
       { k: 'semua', teks: 'Semua', cocok: () => true },
@@ -316,22 +462,34 @@
       { k: 'terkunci', teks: 'Terkunci', cocok: p => p.status_pesanan === 'Jadwal Terkunci' },
       { k: 'proses', teks: 'Dikerjakan', cocok: p => p.status_pesanan === 'Sesi Selesai' || p.status_pesanan === 'Proses Editing' },
       { k: 'selesai', teks: 'Selesai', cocok: p => p.status_pesanan === 'Selesai dan Siap Diunduh' },
+      { k: 'berkas', teks: 'Berkas lewat masa aktif', cocok: berkasLewat },
       { k: 'batal', teks: 'Dibatalkan', cocok: p => p.status_pesanan === 'Dibatalkan' }
     ];
 
-    function gambar() {
+    function gambar(animasi) {
       const hitung = k => pesanan.filter(FILTER.find(f => f.k === k).cocok).length;
 
-      $('ringkasan').innerHTML = [
+      const nBerkas = hitung('berkas');
+      $('banner-berkas').innerHTML = nBerkas
+        ? `<button type="button" data-filter="berkas" class="muncul w-full text-left bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-sm">
+             <span class="font-semibold">${nBerkas} pesanan</span> berkas hasilnya sudah lewat masa aktif. Hapus dari Google Drive, lalu tandai sudah dihapus. Ketuk untuk melihat.
+           </button>`
+        : '';
+
+      const kartuRingkas = [
         ['Perlu verifikasi', 'verifikasi'], ['Jadwal terkunci', 'terkunci'],
         ['Dikerjakan', 'proses'], ['Selesai', 'selesai']
-      ].map(c => `
-        <button type="button" data-filter="${c[1]}" class="bg-kartu rounded-2xl p-4 text-left">
-          <p class="text-2xl font-bold text-aksen">${hitung(c[1])}</p>
+      ];
+      $('ringkasan').innerHTML = kartuRingkas.map((c, i) => `
+        <button type="button" data-filter="${c[1]}" class="kartu-angkat ${animasi ? 'muncul' : ''} bg-kartu rounded-2xl p-4 text-left" style="--tunda:${i * 70}ms">
+          <p class="angka text-2xl font-bold text-aksen" data-target="${hitung(c[1])}">${hitung(c[1])}</p>
           <p class="text-xs text-gray-600">${c[0]}</p>
         </button>`).join('');
+      if (animasi) document.querySelectorAll('#ringkasan .angka').forEach(el => animasiAngka(el, Number(el.dataset.target)));
 
-      $('filter').innerHTML = FILTER.map(f => `
+      $('filter').innerHTML = FILTER
+        .filter(f => f.k !== 'berkas' || nBerkas > 0 || filterAktif === 'berkas')
+        .map(f => `
         <button type="button" data-filter="${f.k}"
                 class="whitespace-nowrap text-xs font-semibold rounded-full px-3 py-1.5 border
                 ${f.k === filterAktif ? 'bg-gelap text-white border-gelap' : 'border-gray-300 text-gray-600'}">
@@ -349,7 +507,7 @@
         [p.no_invoice, p.nama_lengkap, p.asal_kampus].join(' ').toLowerCase().indexOf(kata) !== -1));
 
       $('daftar').innerHTML = tampil.length
-        ? tampil.map(kartu).join('')
+        ? tampil.map((p, i) => kartu(p, animasi ? Math.min(i, 8) * 55 : -1)).join('')
         : '<p class="text-sm text-gray-500">Tidak ada pesanan pada tampilan ini.</p>';
     }
 
@@ -361,6 +519,18 @@
       'Selesai dan Siap Diunduh': 'bg-green-100 text-green-800',
       'Dibatalkan': 'bg-gray-200 text-gray-600'
     };
+
+    function infoTunggu(p) {
+      if (p.status_pesanan !== 'Menunggu Verifikasi DP') return null;
+      const batas = Number((meta.parameter || {}).BATAS_TUNGGU_JAM || 0);
+      if (!(batas > 0) || !p.tanggal_pesan) return null;
+      const mulai = new Date(String(p.tanggal_pesan).replace(' ', 'T') + ':00+07:00').getTime();
+      if (isNaN(mulai)) return null;
+      const sisa = mulai + batas * 3600000 - Date.now();
+      if (sisa <= 0) return { teks: 'Melewati batas tunggu, segera dibatalkan otomatis', mendesak: true };
+      const j = Math.floor(sisa / 3600000), m = Math.floor((sisa % 3600000) / 60000);
+      return { teks: 'Batal otomatis dalam ' + j + ' j ' + m + ' m', mendesak: sisa < 6 * 3600000 };
+    }
 
     function linkWa(p) {
       let nomor = String(p.no_whatsapp).replace(/\D/g, '');
@@ -401,28 +571,34 @@
       } else if (s === 'Proses Editing') {
         daftar.push(btn('hasil', 'Isi Tautan Hasil dan Selesaikan', utama), lunasi, btn('batal', 'Batalkan', bahaya));
       } else if (s === 'Selesai dan Siap Diunduh') {
+        if (berkasLewat(p)) daftar.push(btn('berkas-dihapus', 'Tandai Berkas Sudah Dihapus', utama));
         daftar.push(p.link_hasil_foto
           ? `<a href="${esc(p.link_hasil_foto)}" target="_blank" rel="noopener" class="text-xs font-semibold rounded-full px-3 py-2 border border-gelap">Buka Tautan Hasil</a>` : '',
-          btn('hasil', 'Ubah Tautan', garis), lunasi);
+          btn('hasil', p.link_hasil_foto ? 'Ubah Tautan' : 'Isi Tautan Lagi', garis), lunasi);
       }
       daftar.push(`<a href="${esc(linkWa(p))}" target="_blank" rel="noopener"
                       class="text-xs font-semibold rounded-full px-3 py-2 bg-green-600 text-white">Chat WhatsApp</a>`);
       return daftar.join('');
     }
 
-    function kartu(p) {
+    function kartu(p, tunda) {
       const lunas = p.sisa_pembayaran <= 0 && p.total_bayar > 0;
       const bayar = `${rupiah(p.total_bayar)} dari ${rupiah(p.harga_paket)}` +
         (lunas ? ' (lunas)' : ` · sisa ${rupiah(p.sisa_pembayaran)}`);
-      const hapus = p.tanggal_hapus ? `<p><span class="font-semibold">Hapus berkas:</span> ${esc(tanggalID(p.tanggal_hapus))}</p>` : '';
+      const hapus = p.tanggal_hapus ? `<p><span class="font-semibold">Hapus berkas:</span> ${esc(tanggalID(p.tanggal_hapus))}${berkasLewat(p) ? ' <span class="text-red-600 font-semibold">(lewat)</span>' : ''}</p>` : '';
       const verif = p.status_verifikasi ? ` · bukti: ${esc(p.status_verifikasi)}` : '';
+      const tunggu = infoTunggu(p);
+      const infoWaktu = tunggu
+        ? `<p class="text-xs mt-1 ${tunggu.mendesak ? 'text-red-600 font-semibold' : 'text-amber-700'}">${esc(tunggu.teks)}</p>` : '';
       const ikonBtn = 'w-8 h-8 rounded-full flex items-center justify-center border';
+      const gayaMuncul = tunda >= 0 ? `muncul" style="--tunda:${tunda}ms` : '';
       return `
-        <article class="bg-kartu rounded-2xl p-4 text-sm">
+        <article class="kartu-angkat ${gayaMuncul} bg-kartu rounded-2xl p-4 text-sm">
           <div class="flex items-start justify-between gap-2">
             <p class="font-bold">${esc(p.no_invoice)}</p>
             <span class="text-[11px] font-semibold rounded-full px-2.5 py-1 ${WARNA[p.status_pesanan] || 'bg-gray-200 text-gray-600'}">${esc(p.status_pesanan)}</span>
           </div>
+          ${infoWaktu}
           <div class="mt-2 flex items-center justify-between gap-2">
             <p class="font-semibold">${esc(p.nama_lengkap)} <span class="font-normal text-gray-600">· ${esc(p.asal_kampus)}</span></p>
             <div class="flex gap-1.5 shrink-0">
@@ -444,7 +620,7 @@
         </article>`;
     }
 
-    // ============ FORMULIR TAMBAH DAN UBAH ============
+    // ============ FORMULIR TAMBAH DAN UBAH PESANAN ============
     const kolom = (label, id, nilai, tipe, extra) => `
       <div>
         <label for="${id}" class="text-xs font-semibold text-gray-600">${label}</label>
@@ -461,7 +637,7 @@
       </div>`;
 
     function isiJam(sesi, jamTerpilih) {
-      const daftar = (meta.jam[sesi] || []).slice();
+      const daftar = ((meta.jam || {})[sesi] || []).slice();
       if (jamTerpilih && daftar.indexOf(jamTerpilih) === -1) daftar.unshift(jamTerpilih);
       $('fm-jam').innerHTML = daftar.map(j => `<option value="${esc(j)}" ${j === jamTerpilih ? 'selected' : ''}>${esc(j)}</option>`).join('');
     }
@@ -470,7 +646,7 @@
       const ada = !!p;
       const kosong = { nama_lengkap: '', asal_kampus: '', no_whatsapp: '', email: '', lokasi_foto: '', jumlah_peserta: 1,
         id_paket: (meta.paket[0] || {}).id_paket, wilayah: 'Wonosobo', tanggal: '', sesi: 'Pagi', jam_mulai: '',
-        status_pesanan: 'Menunggu Verifikasi DP', total_bayar: 0, link_hasil_foto: '' };
+        status_pesanan: 'Menunggu Verifikasi DP', total_bayar: 0, harga_paket: 0, link_hasil_foto: '' };
       const d = ada ? p : kosong;
 
       const catatan = (ada && p.jumlah_pesanan_klien > 1)
@@ -481,12 +657,13 @@
              <input id="fm-dp" type="checkbox" class="mt-0.5 w-4 h-4">
              <span>Uang muka sudah diterima (jadwal langsung terkunci)</span>
            </label>`
-        : `<div class="grid grid-cols-2 gap-3">
-             ${pilih('Status pesanan', 'fm-status', meta.status.map(s => ({ nilai: s, teks: s })), d.status_pesanan)}
+        : `${pilih('Status pesanan', 'fm-status', meta.status.map(s => ({ nilai: s, teks: s })), d.status_pesanan)}
+           <div class="grid grid-cols-2 gap-3">
+             ${kolom('Harga akhir (Rp)', 'fm-harga', d.harga_paket, 'number', 'min="0" inputmode="numeric"')}
              ${kolom('Total sudah dibayar (Rp)', 'fm-total', d.total_bayar, 'number', 'min="0" inputmode="numeric"')}
            </div>
            ${kolom('Tautan hasil foto (Google Drive)', 'fm-link', d.link_hasil_foto, 'text', 'placeholder="https://drive.google.com/..."')}
-           <p class="text-xs text-gray-500">Mengubah status di sini tidak mengubah catatan pembayaran. Koreksi nominalnya lewat kolom total dibayar.</p>`;
+           <p class="text-xs text-gray-500">Harga akhir bisa dinaikkan bila ada overtime atau tambahan peserta, sisa tagihan ikut dihitung. Mengubah status di sini tidak mengubah catatan pembayaran.</p>`;
 
       return `
         <div class="space-y-3">
@@ -526,6 +703,7 @@
         data.dp_diterima = $('fm-dp').checked;
       } else {
         data.status = v('fm-status');
+        data.harga_paket = Number(v('fm-harga') || 0);
         data.total_bayar = Number(v('fm-total') || 0);
         data.link_hasil_foto = v('fm-link');
       }
@@ -541,6 +719,10 @@
         setelahTampil: () => {
           isiJam($('fm-sesi').value, p ? p.jam_mulai : '');
           $('fm-sesi').addEventListener('change', () => isiJam($('fm-sesi').value, ''));
+          $('fm-paket').addEventListener('change', () => {
+            const x = meta.paket.find(y => y.id_paket === $('fm-paket').value);
+            if (x && $('fm-harga')) $('fm-harga').value = x.harga;
+          });
         },
         saatTekan: () => {
           const data = ambilForm(mode);
@@ -556,7 +738,7 @@
       });
     }
 
-    // ============ HAPUS ============
+    // ============ HAPUS PESANAN ============
     function hapusPesanan(p) {
       const aman = p.status_pesanan === 'Dibatalkan' || p.status_pesanan === 'Menunggu Verifikasi DP';
       const isi = `
@@ -567,7 +749,8 @@
           <li>Data klien ikut dihapus bila tidak punya pesanan lain.</li>
           <li>Slot jadwal kembali tersedia. Klien yang melacak nomor ini akan melihat data tidak ditemukan.</li>
         </ul>
-        ${aman ? '' : `<p class="mt-3 text-xs font-semibold text-red-600">Pesanan ini sudah diproses (${esc(p.status_pesanan)}). Pastikan kamu memang ingin menghapusnya.</p>`}`;
+        ${p.total_bayar > 0 ? `<p class="mt-3 text-xs font-semibold text-red-600">Pembayaran ${rupiah(p.total_bayar)} dari pesanan ini ikut hilang dari rekap pendapatan.</p>` : ''}
+        ${aman ? '' : `<p class="mt-2 text-xs font-semibold text-red-600">Pesanan ini sudah diproses (${esc(p.status_pesanan)}). Pastikan kamu memang ingin menghapusnya.</p>`}`;
       return konfirmasi('Hapus pesanan?', isi, 'Hapus Permanen', 'bahaya',
         { aksi: 'admin_hapus', no_invoice: p.no_invoice, paksa: !aman });
     }
@@ -584,7 +767,7 @@
         case 'ubah': return bukaForm('ubah', p);
         case 'hapus': return hapusPesanan(p);
         case 'verifikasi-valid':
-          return konfirmasi('Bukti valid?', `<p>Bukti uang muka <b>${esc(no)}</b> dinyatakan valid dan jadwal akan dikunci.</p>`,
+          return konfirmasi('Bukti valid?', `<p>Bukti uang muka <b>${esc(no)}</b> dinyatakan valid dan jadwal akan dikunci. Klien otomatis menerima email konfirmasi.</p>`,
             'Ya, Kunci Jadwal', 'utama', { aksi: 'admin_verifikasi', no_invoice: no, valid: true });
         case 'verifikasi-tidak':
           return konfirmasi('Bukti tidak valid?', `<p>Bukti <b>${esc(no)}</b> ditandai tidak valid. Setelah itu hubungi klien lewat WhatsApp.</p>`,
@@ -600,6 +783,10 @@
           return konfirmasi('Batalkan pesanan?',
             `<p>Pesanan <b>${esc(no)}</b> dibatalkan dan slot jadwal dibebaskan. Uang muka tidak otomatis dikembalikan.</p>`,
             'Ya, Batalkan', 'bahaya', { aksi: 'admin_batal', no_invoice: no });
+        case 'berkas-dihapus':
+          return konfirmasi('Berkas sudah dihapus?',
+            `<p>Pastikan folder hasil foto <b>${esc(no)}</b> sudah kamu hapus dari Google Drive. Tautannya akan dikosongkan dari sistem.</p>`,
+            'Ya, Sudah Dihapus', 'utama', { aksi: 'admin_berkas_dihapus', no_invoice: no });
         case 'hasil':
           return modal({
             judul: 'Tautan hasil foto',
@@ -619,10 +806,246 @@
       }
     });
 
+    // ============ TAB REKAP ============
+    const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    async function muatRekap() {
+      $('rk-bulan').innerHTML = '<p class="text-sm text-gray-500">Memuat rekap...</p>';
+      try {
+        const json = await kirim({ aksi: 'admin_rekap', tahun: $('rk-tahun').value || '' });
+        if (!json.ok) throw new Error(json.pesan);
+        dataRekap = json.data;
+        gambarRekap();
+      } catch (err) {
+        $('rk-bulan').innerHTML = `<p class="text-sm text-red-600">${esc(err.message || 'Gagal memuat rekap.')}</p>`;
+      }
+    }
+
+    function gambarRekap() {
+      const r = dataRekap;
+      const pilihan = $('rk-tahun');
+      pilihan.innerHTML = r.tahun_tersedia.map(t => `<option value="${t}" ${t === r.tahun ? 'selected' : ''}>${t}</option>`).join('');
+
+      $('rk-ringkas').innerHTML = [
+        ['Total pendapatan', rupiah(r.total.pendapatan)],
+        ['Jumlah sesi', r.total.sesi],
+        ['Sisa tagihan', rupiah(r.total.tagihan)]
+      ].map((c, i) => `
+        <div class="muncul bg-kartu rounded-2xl p-4" style="--tunda:${i * 70}ms">
+          <p class="text-xl font-bold text-aksen">${c[1]}</p>
+          <p class="text-xs text-gray-600">${c[0]} ${esc(r.tahun)}</p>
+        </div>`).join('');
+
+      const maks = Math.max.apply(null, r.bulan.map(b => b.pendapatan).concat([1]));
+      $('rk-bulan').innerHTML = r.bulan.map(b => `
+        <div class="bg-kartu rounded-xl px-3.5 py-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">${NAMA_BULAN[b.bulan - 1]}</span>
+            <span class="font-semibold">${rupiah(b.pendapatan)}</span>
+          </div>
+          <div class="h-2 bg-white rounded-full mt-1.5 overflow-hidden">
+            <div class="batang h-2 bg-aksen rounded-full" style="width:0%" data-lebar="${b.pendapatan ? Math.max(b.pendapatan / maks * 100, 2) : 0}"></div>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">${b.sesi} sesi · sisa tagihan ${rupiah(b.tagihan)}</p>
+        </div>`).join('');
+      requestAnimationFrame(() => document.querySelectorAll('#rk-bulan .batang').forEach(el => { el.style.width = el.dataset.lebar + '%'; }));
+    }
+
+    $('rk-tahun').addEventListener('change', muatRekap);
+    $('btn-csv').addEventListener('click', () => {
+      if (!dataRekap) return;
+      const baris = [['Bulan', 'Pendapatan', 'Jumlah Sesi', 'Sisa Tagihan']]
+        .concat(dataRekap.bulan.map(b => [NAMA_BULAN[b.bulan - 1] + ' ' + dataRekap.tahun, b.pendapatan, b.sesi, b.tagihan]))
+        .concat([['Total', dataRekap.total.pendapatan, dataRekap.total.sesi, dataRekap.total.tagihan]]);
+      const isi = '\ufeff' + baris.map(r => r.join(',')).join('\n');
+      const url = URL.createObjectURL(new Blob([isi], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'rekap-rrc-graduation-' + dataRekap.tahun + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // ============ TAB PENGATURAN ============
+    const GRUP_PARAM = [
+      { judul: 'Kontak dan notifikasi', kunci: ['NO_WA_ADMIN', 'EMAIL_ADMIN', 'NOTIF_EMAIL_ADMIN'] },
+      { judul: 'Aturan jadwal', kunci: ['KAPASITAS_HARIAN', 'BATAS_RESERVASI_HARI', 'JAM_PAGI', 'JAM_SORE', 'BATAS_TUNGGU_JAM'] },
+      { judul: 'Biaya dan layanan', kunci: ['NOMINAL_DP', 'OVERTIME_PER_10_MENIT', 'ESTIMASI_EDIT_HARI', 'MASA_AKTIF_TAUTAN_HARI'] }
+    ];
+    const PETUNJUK = {
+      NO_WA_ADMIN: 'Nomor yang menerima chat dari klien. Contoh: 0858xxxxxxxx.',
+      EMAIL_ADMIN: 'Kosongkan untuk memakai email pemilik script.',
+      JAM_PAGI: 'Pisahkan dengan koma. Contoh: 06:00,07:00,08:00',
+      JAM_SORE: 'Pisahkan dengan koma. Contoh: 14:00,15:00,16:00',
+      BATAS_TUNGGU_JAM: 'Pesanan yang belum diverifikasi lebih lama dari ini dibatalkan otomatis. Isi 0 untuk menonaktifkan.'
+    };
+
+    function gambarPengaturan() {
+      // paket
+      $('atur-paket').innerHTML = meta.paket.length ? meta.paket.map(p => `
+        <div class="kartu-angkat bg-white rounded-xl p-3 flex items-start justify-between gap-3">
+          <div class="text-sm">
+            <p class="font-semibold">${esc(p.nama_paket)} <span class="text-aksen">${rupiah(p.harga)}</span></p>
+            <p class="text-xs text-gray-600">${esc(p.durasi_menit)} menit · ${esc(p.jumlah_foto_edit)} foto edit${p.unlimited_shoot ? ' · unlimited shoot' : ''}</p>
+            ${p.fasilitas ? `<p class="text-xs text-gray-500 mt-0.5">${esc(p.fasilitas)}</p>` : ''}
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" data-paket-aksi="ubah" data-id="${esc(p.id_paket)}" aria-label="Ubah paket ${esc(p.nama_paket)}"
+                    class="w-8 h-8 rounded-full flex items-center justify-center border border-gelap bg-white">${IKON.pensil}</button>
+            <button type="button" data-paket-aksi="hapus" data-id="${esc(p.id_paket)}" aria-label="Hapus paket ${esc(p.nama_paket)}"
+                    class="w-8 h-8 rounded-full flex items-center justify-center border border-red-400 text-red-600 bg-white">${IKON.sampah}</button>
+          </div>
+        </div>`).join('') : '<p class="text-sm text-gray-500">Belum ada paket.</p>';
+
+      // parameter (jangan menimpa isian yang sedang diketik saat tab dibuka)
+      if (!$('atur-param').dataset.siap || $('atur-param').dataset.versi !== JSON.stringify(meta.parameter)) {
+        $('atur-param').innerHTML = GRUP_PARAM.map(g => `
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">${g.judul}</p>
+            <div class="space-y-3">${g.kunci.map(k => bidangParam(k)).join('')}</div>
+          </div>`).join('');
+        $('atur-param').dataset.siap = '1';
+        $('atur-param').dataset.versi = JSON.stringify(meta.parameter);
+      }
+
+      // tutup tanggal
+      $('tt-tanggal').min = hariIniWIB();
+      $('atur-tutup').innerHTML = meta.tutup.length ? meta.tutup.map(t => `
+        <div class="bg-white rounded-xl px-3 py-2.5 flex items-center justify-between gap-3 text-sm">
+          <div>
+            <p class="font-semibold">${esc(tanggalID(t.tanggal))} <span class="font-normal text-gray-600">· ${esc(t.wilayah === 'Semua' ? 'Semua wilayah' : t.wilayah)}</span></p>
+            ${t.alasan ? `<p class="text-xs text-gray-500">${esc(t.alasan)}</p>` : ''}
+          </div>
+          <button type="button" data-tutup-hapus data-tanggal="${esc(t.tanggal)}" data-wilayah="${esc(t.wilayah)}" aria-label="Buka kembali tanggal ini"
+                  class="shrink-0 text-xs font-semibold border border-gelap rounded-full px-3 py-1.5">Buka</button>
+        </div>`).join('') : '<p class="text-xs text-gray-500">Belum ada tanggal yang ditutup.</p>';
+    }
+
+    function bidangParam(k) {
+      const a = (meta.atur || {})[k] || { label: k, tipe: 'text' };
+      const nilai = (meta.parameter || {})[k] || '';
+      const id = 'pr-' + k;
+      const petunjuk = PETUNJUK[k] ? `<p class="text-[11px] text-gray-500 mt-1">${esc(PETUNJUK[k])}</p>` : '';
+      let kontrol;
+      if (a.tipe === 'yatidak') {
+        kontrol = `<select id="${id}" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white">
+          <option value="ya" ${nilai === 'ya' ? 'selected' : ''}>Ya</option>
+          <option value="tidak" ${nilai === 'tidak' ? 'selected' : ''}>Tidak</option></select>`;
+      } else {
+        const tipe = a.tipe === 'int' ? 'number' : (a.tipe === 'wa' ? 'tel' : (a.tipe === 'email' ? 'email' : 'text'));
+        kontrol = `<input id="${id}" type="${tipe}" value="${esc(nilai)}" ${a.tipe === 'int' ? 'inputmode="numeric" min="0"' : ''}
+                    class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1 bg-white">`;
+      }
+      return `<div><label for="${id}" class="text-xs font-semibold text-gray-600">${esc(a.label)}</label>${kontrol}${petunjuk}</div>`;
+    }
+
+    function bukaFormPaket(p) {
+      const d = p || { nama_paket: '', harga: '', durasi_menit: 60, jumlah_foto_edit: 50, unlimited_shoot: false, fasilitas: '' };
+      return modal({
+        judul: p ? 'Ubah Paket ' + p.nama_paket : 'Tambah Paket',
+        isi: `<div class="space-y-3">
+          ${kolom('Nama paket', 'fp-nama', d.nama_paket, 'text', 'maxlength="40"')}
+          <div class="grid grid-cols-2 gap-3">
+            ${kolom('Harga (Rp)', 'fp-harga', d.harga, 'number', 'min="0" inputmode="numeric"')}
+            ${kolom('Durasi (menit)', 'fp-durasi', d.durasi_menit, 'number', 'min="10" inputmode="numeric"')}
+          </div>
+          ${kolom('Jumlah foto hasil edit', 'fp-foto', d.jumlah_foto_edit, 'number', 'min="0" inputmode="numeric"')}
+          <label class="flex items-center gap-2.5 text-sm bg-kartu rounded-xl px-3 py-2.5">
+            <input id="fp-unlimited" type="checkbox" class="w-4 h-4" ${d.unlimited_shoot ? 'checked' : ''}> Unlimited shoot
+          </label>
+          <div><label for="fp-fasilitas" class="text-xs font-semibold text-gray-600">Fasilitas</label>
+            <textarea id="fp-fasilitas" rows="3" maxlength="300" class="w-full border rounded-xl px-3 py-2.5 text-sm mt-1">${esc(d.fasilitas)}</textarea>
+            <p class="text-[11px] text-gray-500 mt-1">Pisahkan tiap poin dengan titik koma (;). Tiap poin tampil sebagai satu baris di kartu paket.</p></div>
+        </div>`,
+        tombol: [{ teks: 'Batal', nilai: 'batal', gaya: 'garis' }, { teks: 'Simpan', nilai: 'simpan', gaya: 'utama' }],
+        saatTekan: () => {
+          const v = id => $(id).value.trim();
+          if (!v('fp-nama')) { galatModal('Nama paket wajib diisi.'); return false; }
+          return aksiDalamModal({
+            aksi: 'admin_paket_simpan', id_paket: p ? p.id_paket : '',
+            data: { nama_paket: v('fp-nama'), harga: Number(v('fp-harga')), durasi_menit: Number(v('fp-durasi')),
+                    jumlah_foto_edit: Number(v('fp-foto')), unlimited_shoot: $('fp-unlimited').checked, fasilitas: v('fp-fasilitas') }
+          });
+        }
+      });
+    }
+
+    $('btn-paket-baru').addEventListener('click', () => bukaFormPaket(null));
+    $('atur-paket').addEventListener('click', e => {
+      const btn = e.target.closest('[data-paket-aksi]');
+      if (!btn) return;
+      const p = meta.paket.find(x => x.id_paket === btn.dataset.id);
+      if (!p) return;
+      if (btn.dataset.paketAksi === 'ubah') return bukaFormPaket(p);
+      return konfirmasi('Hapus paket?',
+        `<p>Paket <b>${esc(p.nama_paket)}</b> dihapus dari daftar. Paket yang sudah dipakai pesanan tidak bisa dihapus, ubah isinya saja.</p>`,
+        'Hapus Paket', 'bahaya', { aksi: 'admin_paket_hapus', id_paket: p.id_paket });
+    });
+
+    $('btn-simpan-param').addEventListener('click', async () => {
+      const nilai = {};
+      GRUP_PARAM.forEach(g => g.kunci.forEach(k => { nilai[k] = $('pr-' + k).value.trim(); }));
+      const tombol = $('btn-simpan-param');
+      tombol.disabled = true; tombol.textContent = 'Menyimpan...';
+      try {
+        const json = await kirim({ aksi: 'admin_param_simpan', nilai: nilai });
+        if (!json.ok) { if (!json.sesi_habis) toast(json.pesan || 'Gagal menyimpan.', true); return; }
+        toast(json.pesan || 'Pengaturan disimpan.');
+        await muatDaftar(false);
+      } catch (err) {
+        toast('Gagal terhubung. Coba lagi.', true);
+      } finally {
+        tombol.disabled = false; tombol.textContent = 'Simpan Pengaturan';
+      }
+    });
+
+    $('btn-tutup').addEventListener('click', async () => {
+      const tanggal = $('tt-tanggal').value;
+      if (!tanggal) { toast('Pilih tanggal yang ingin ditutup.', true); return; }
+      const ok = await jalankan({ aksi: 'admin_tutup_tambah', tanggal: tanggal,
+        wilayah: $('tt-wilayah').value, alasan: $('tt-alasan').value.trim() });
+      if (ok) { $('tt-tanggal').value = ''; $('tt-alasan').value = ''; }
+    });
+
+    $('atur-tutup').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tutup-hapus]');
+      if (!btn) return;
+      jalankan({ aksi: 'admin_tutup_hapus', tanggal: btn.dataset.tanggal, wilayah: btn.dataset.wilayah });
+    });
+
+    $('sn-lihat').addEventListener('change', e => {
+      ['sn-lama', 'sn-baru', 'sn-ulang'].forEach(id => { $(id).type = e.target.checked ? 'text' : 'password'; });
+    });
+
+    $('btn-ganti-sandi').addEventListener('click', async () => {
+      const pesan = $('sn-pesan');
+      const salah = teks => { pesan.textContent = teks; pesan.classList.remove('hidden'); };
+      pesan.classList.add('hidden');
+      const lama = $('sn-lama').value, baru = $('sn-baru').value, ulang = $('sn-ulang').value;
+      if (!lama || !baru || !ulang) return salah('Isi ketiga kolom sandi.');
+      if (baru.length < 8) return salah('Sandi baru minimal 8 karakter.');
+      if (!/[A-Za-z]/.test(baru) || !/\d/.test(baru)) return salah('Sandi baru harus memuat huruf dan angka.');
+      if (baru !== ulang) return salah('Pengulangan sandi tidak sama.');
+
+      const ya = await konfirmasi('Ganti sandi?', '<p>Semua perangkat lain akan otomatis keluar. Pastikan sandi baru kamu ingat.</p>', 'Ganti Sandi', 'utama');
+      if (!ya) return;
+      try {
+        const json = await kirim({ aksi: 'admin_ganti_sandi', sandi_lama: lama, sandi_baru: baru, sandi_ulang: ulang });
+        if (!json.ok) { if (!json.sesi_habis) salah(json.pesan || 'Gagal mengganti sandi.'); return; }
+        token = json.data.token;
+        try { sessionStorage.setItem(KUNCI_TOKEN, token); } catch (e) { /* diabaikan */ }
+        ['sn-lama', 'sn-baru', 'sn-ulang'].forEach(id => { $(id).value = ''; });
+        toast(json.pesan || 'Sandi diganti.');
+      } catch (err) {
+        salah('Gagal terhubung. Coba lagi.');
+      }
+    });
+
     // ============ FILTER, CARI, DAN TOMBOL UMUM ============
     document.addEventListener('click', e => {
+      const t = e.target.closest('.tombol-tab');
+      if (t) { pilihTab(t.dataset.tab); return; }
       const f = e.target.closest('[data-filter]');
-      if (f) { filterAktif = f.dataset.filter; gambar(); return; }
+      if (f) { filterAktif = f.dataset.filter; pilihTab('pesanan'); gambar(true); return; }
       if (e.target.closest('#btn-hapus-batal')) {
         const n = pesanan.filter(p => p.status_pesanan === 'Dibatalkan').length;
         konfirmasi('Hapus semua yang dibatalkan?',
@@ -630,12 +1053,12 @@
           'Hapus Semua', 'bahaya', { aksi: 'admin_hapus_batal' });
       }
     });
-    $('in-cari').addEventListener('input', e => { kataCari = e.target.value; gambar(); });
+    $('in-cari').addEventListener('input', e => { kataCari = e.target.value; gambar(false); });
 
     $('btn-tambah').addEventListener('click', () => bukaForm('tambah', null));
     $('btn-muat').addEventListener('click', async () => {
       const ya = await konfirmasi('Muat ulang data?', '<p>Daftar pesanan akan diambil ulang dari database.</p>', 'Muat Ulang', 'utama');
-      if (ya) { await muatDaftar(); toast('Data diperbarui.'); }
+      if (ya) { await muatDaftar(true); toast('Data diperbarui.'); }
     });
     $('btn-keluar').addEventListener('click', async () => {
       const ya = await konfirmasi('Keluar dari panel admin?', '<p>Kamu perlu memasukkan sandi lagi untuk masuk kembali.</p>', 'Ya, Keluar', 'bahaya');
