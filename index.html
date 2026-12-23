@@ -43,6 +43,13 @@
     .kartu-angkat { transition: transform .3s ease, box-shadow .3s ease; }
     .kartu-angkat:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -16px rgba(31,41,55,.35); }
 
+
+    /* Kolom tanggal: iPhone memberinya lebar bawaan yang besar sehingga menimpa kolom di sebelahnya */
+    .grid > * { min-width: 0; }
+    input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 42px; text-align: left; }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    input[type="date"]::-webkit-datetime-edit { padding: 0; }
+
     /* Kerangka saat memuat */
     .skeleton { background: linear-gradient(90deg, #F3F4F6 25%, #E9EAEC 37%, #F3F4F6 63%); background-size: 400% 100%; animation: kilau 1.4s ease infinite; border-radius: 1rem; }
     @keyframes kilau { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
@@ -175,7 +182,7 @@
           <label for="f-email" class="text-sm font-semibold block mb-1">Email</label>
           <input id="f-email" type="email" autocomplete="email"
                  class="w-full border rounded-xl px-4 py-3 text-sm">
-          <p class="text-xs text-gray-500 mt-1">Hasil foto dan invoice dikirim ke email ini.</p>
+          <p class="text-xs text-gray-500 mt-1">Hasil foto dikirim ke email ini.</p>
         </div>
         <div>
           <label for="f-lokasi" class="text-sm font-semibold block mb-1">Lokasi foto</label>
@@ -198,8 +205,16 @@
               Minta Nomor Rekening via WhatsApp
             </a>
           </div>
-          <input id="f-bukti" type="file" accept="image/*"
-                 class="mt-2 w-full text-sm">
+          <input id="f-bukti" type="file" accept="image/*" class="sr-only">
+          <label for="f-bukti" id="area-bukti"
+                 class="kartu-angkat mt-2 flex items-center gap-3 border-2 border-dashed border-aksen/60 bg-white rounded-2xl p-4 cursor-pointer">
+            <span id="bukti-ikon" class="w-12 h-12 shrink-0 rounded-xl bg-kartu flex items-center justify-center text-aksen"></span>
+            <span class="min-w-0 flex-1">
+              <span id="bukti-judul" class="block text-sm font-semibold">Pilih foto bukti transfer</span>
+              <span id="bukti-ket" class="block text-xs text-gray-500 truncate">Ketuk untuk memilih dari galeri atau kamera</span>
+            </span>
+          </label>
+          <button type="button" id="btn-hapus-bukti" class="hidden mt-2 text-xs underline text-gray-600">Hapus foto</button>
           <p class="text-xs text-gray-500 mt-1">Unggah foto atau tangkapan layar bukti transfer.</p>
         </div>
 
@@ -544,6 +559,42 @@
         tampilPesan('Gagal memeriksa jadwal. Coba lagi.', true);
         console.error(err);
       }
+    });
+
+    // ============ PEMILIH FOTO BUKTI (tampilan bertema) ============
+    const IKON_UNGGAH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    let urlPratinjau = '';
+
+    function perbaruiBukti() {
+      const berkas = document.getElementById('f-bukti').files[0];
+      const ikon = document.getElementById('bukti-ikon');
+      const area = document.getElementById('area-bukti');
+      if (urlPratinjau) { URL.revokeObjectURL(urlPratinjau); urlPratinjau = ''; }
+
+      if (!berkas) {
+        ikon.innerHTML = IKON_UNGGAH;
+        document.getElementById('bukti-judul').textContent = 'Pilih foto bukti transfer';
+        document.getElementById('bukti-ket').textContent = 'Ketuk untuk memilih dari galeri atau kamera';
+        document.getElementById('btn-hapus-bukti').classList.add('hidden');
+        area.classList.remove('border-solid');
+        area.classList.add('border-dashed');
+        return;
+      }
+      urlPratinjau = URL.createObjectURL(berkas);
+      ikon.innerHTML = '<img src="' + urlPratinjau + '" alt="Pratinjau bukti transfer" class="w-12 h-12 rounded-xl object-cover">';
+      document.getElementById('bukti-judul').textContent = 'Foto dipilih. Ketuk untuk mengganti';
+      const kb = berkas.size / 1024;
+      document.getElementById('bukti-ket').textContent = berkas.name + ' · ' + (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB');
+      document.getElementById('btn-hapus-bukti').classList.remove('hidden');
+      area.classList.remove('border-dashed');
+      area.classList.add('border-solid');
+    }
+
+    document.getElementById('bukti-ikon').innerHTML = IKON_UNGGAH;
+    document.getElementById('f-bukti').addEventListener('change', perbaruiBukti);
+    document.getElementById('btn-hapus-bukti').addEventListener('click', () => {
+      document.getElementById('f-bukti').value = '';
+      perbaruiBukti();
     });
 
     // ============ BUKTI TRANSFER ============
@@ -949,6 +1000,7 @@
       document.getElementById('f-lokasi').value = '';
       document.getElementById('f-peserta').value = 1;
       document.getElementById('f-bukti').value = '';
+      perbaruiBukti();
       document.getElementById('f-setuju').checked = false;
       document.getElementById('pesan-form').innerHTML = '';
       const tombol = document.getElementById('btn-kirim');
