@@ -38,6 +38,12 @@
     .kartu-angkat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(31,41,55,.3); }
     .batang { transition: width .9s cubic-bezier(.2,.8,.2,1); }
     .daftar-pilihan { animation: naik .18s ease both; }
+    /* Kolom tanggal: iPhone memberinya lebar bawaan yang besar sehingga menimpa kolom di sebelahnya */
+    .grid > * { min-width: 0; }
+    input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 42px; text-align: left; }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    input[type="date"]::-webkit-datetime-edit { padding: 0; }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
