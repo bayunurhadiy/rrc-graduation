@@ -38,6 +38,9 @@
     .kartu-angkat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(31,41,55,.3); }
     .batang { transition: width .9s cubic-bezier(.2,.8,.2,1); }
     .daftar-pilihan { animation: naik .18s ease both; }
+    /* Toast dipusatkan tanpa transform supaya animasi masuknya tidak menggesernya */
+    .toast-pos { position: fixed; left: 0; right: 0; margin-left: auto; margin-right: auto; width: fit-content; max-width: 90%;
+                 bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); z-index: 60; }
     /* Kolom tanggal: iPhone memberinya lebar bawaan yang besar sehingga menimpa kolom di sebelahnya */
     .grid > * { min-width: 0; }
     input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 42px; text-align: left; }
@@ -203,7 +206,7 @@
     <div id="modal-kartu" class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl"></div>
   </div>
 
-  <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden toast-pos text-sm text-white px-4 py-2.5 rounded-full shadow-lg text-center"></div>
 
   <script>
     // ============ PENGATURAN ============
@@ -248,7 +251,7 @@
       el.className = 'hidden';
       void el.offsetWidth;
       el.textContent = teks;
-      el.className = 'toast-masuk fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] max-w-[90%] text-sm text-white px-4 py-2.5 rounded-full shadow-lg ' +
+      el.className = 'toast-masuk toast-pos text-sm text-white px-4 py-2.5 rounded-full shadow-lg text-center ' +
         (merah ? 'bg-red-600' : 'bg-gelap');
       clearTimeout(toast.t);
       toast.t = setTimeout(() => el.classList.add('hidden'), 3500);
@@ -495,7 +498,7 @@
         return false;
       }
       toast(json.pesan || 'Berhasil.');
-      await muatDaftar(false);
+      muatDaftar(false);   // dimuat ulang di latar agar modal langsung menutup
       return true;
     }
 
